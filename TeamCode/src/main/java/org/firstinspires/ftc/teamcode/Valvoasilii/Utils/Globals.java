@@ -2,8 +2,12 @@ package org.firstinspires.ftc.teamcode.Valvoasilii.Utils;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
+import com.pedropathing.revhub.localizers.OctoQuadConfig;
+import com.qualcomm.hardware.digitalchickenlabs.OctoQuad;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
+
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @Configurable
 public class Globals {
@@ -36,6 +40,13 @@ public class Globals {
         TeleOp
     }
     public static Faze faze;
+
+    //Pedro Constants
+
+//    public static double xPodOffset = -2.17132, yPodOffset = -6.06400, headingScalar = 1.0198278675109866;
+//    public static double xPodOffset = -5.485, yPodOffset = -3.915, headingScalar = 1.130881504469513;
+    public static double xPodOffset = -1.86, yPodOffset = -5.9123, headingScalar = 1.130881504469513;
+
 
 
     //Pedro Offical goals

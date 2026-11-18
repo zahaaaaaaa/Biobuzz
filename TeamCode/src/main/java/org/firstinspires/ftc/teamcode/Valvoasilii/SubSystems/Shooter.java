@@ -1,12 +1,10 @@
 package org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems;
 
-import com.arcrobotics.ftclib.hardware.motors.Motor;
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 
 import com.pedropathing.math.Pose;
-import com.pedropathing.revhub.drivetrains.CachedMotor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -21,16 +19,16 @@ import dev.frozenmilk.dairy.cachinghardware.CachingServo;
 
 @Configurable
 public class Shooter {
-    Motor gay;
     final TelemetryManager telemetryM;
-    CachingDcMotorEx shooter;
+    public CachingDcMotorEx shooter;
     CachingServo stopper;
     Sensors sensors;
-    public static double kP = 0.0035, kV = 0.00034, kS = 0.063;
-    public static double targetVel , error;
+//    public static double kP = 0.0192, kV = 0.00042413, kS = 0.127791; // kp final
+    public static double kP = 0.0256, kV = 0.00045357, kS = 0.179894; // kp critical
+    public static double targetVel , error, pow;
     public static double stopperOpen = 0.6 , stopperClose = 0.4;
     public double shooterWorldX , shooterWorldY;
-    public boolean start = false;
+    public static boolean start = false;
     double xGoal, yGoal;
     VoltageSensor voltageSensorShooter;
     public enum State {
@@ -64,16 +62,16 @@ public class Shooter {
             double predRobotY = shooterWorldY + (cleanVy * timeToGoal);
 
             Globals.virtualDistanceFromGoal = Math.hypot(xGoal - predRobotX, yGoal - predRobotY);
-            targetVel = calculateShooterRPM(Globals.virtualDistanceFromGoal);
+//            targetVel = calculateShooterRPM(Globals.virtualDistanceFromGoal);
+//            targetVel = calculateShooterRPM(testVel);
 
         } else {
             Globals.distanceFromGoal = Math.hypot(xGoal - shooterWorldX,  yGoal - shooterWorldY);
-            targetVel = calculateShooterRPM(Globals.distanceFromGoal);
+
+//            targetVel = calculateShooterRPM(Globals.distanceFromGoal);
         }
 
-        targetVel += Globals.shooterOffset;
-
-        double vel = shooter.getVelocity();
+        double vel = velocity();
         error = targetVel - vel;
 
         Globals.currentVel = vel;
@@ -113,24 +111,30 @@ public class Shooter {
             double feedForward = (kV * targetVel) + kS;
             double proportional = kP * (error);
 
-            double pow = (feedForward + proportional) * voltageScaling;
+            pow = (feedForward + proportional) * voltageScaling;
+
             pow = Math.max(-1.0, Math.min(1.0, pow));
-
-            setPower(pow);
-
-        } else setPower(0);
+            power(pow);
+        } else power(0);
 
     }
 
     public double calculateShooterRPM(double distance) {
-        return targetVel;
+        return distance;
     }
+
     public boolean is_shooting() {
         return Shooter.state == State.Shoot;
     }
+    public void power(double pow) {
+        shooter.setPower(pow);
+    }
+    public double velocity() {
+        return shooter.getVelocity();
+    }
 
     public Shooter(HardwareMap map) {
-        shooter = new CachingDcMotorEx(map.get(DcMotorEx.class, Globals.motor_shooter));
+        shooter = new CachingDcMotorEx(map.get(DcMotorEx.class, "shooter"));
         stopper = new CachingServo(map.get(Servo.class, Globals.servo_stopper));
 
         shooter.setDirection(DcMotorSimple.Direction.FORWARD);

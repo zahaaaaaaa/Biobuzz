@@ -22,7 +22,7 @@ public class Turret {
     public static double pos_test = 0.56;
     public static double target_angle, relative_angle, target_position;
     public static double shooterWorldX, shooterWorldY;
-    public static double MIN_ANGLE = -160,  MAX_ANGLE = 160, MIN_POS = 0.186, MAX_POS = 0.933, heading_comp;
+    public static double MIN_ANGLE = -160,  MAX_ANGLE = 160, MIN_POS = 0.130, MAX_POS = 0.877, heading_comp;
     //max pos 0.92
     //min pos 0.182
     public static double xGoal, yGoal;
@@ -71,7 +71,7 @@ public class Turret {
             target_angle = Math.atan2(ghostY - shooterWorldY, ghostX - shooterWorldX) + Math.PI + cleanVh * heading_comp;
 
         } else
-            target_angle = Math.atan2(yGoal - shooterWorldY, xGoal - shooterWorldX) + Math.PI;
+            target_angle = Math.atan2(yGoal - shooterWorldY, xGoal - shooterWorldX) + Math.PI ;
 
         // CALCUL TARGET ----------------------------------------------------
 

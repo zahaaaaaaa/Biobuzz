@@ -50,7 +50,7 @@ public class TeleOpRed extends LinearOpMode {
         follower.setPose(startingPose);
         follower.update();
 
-        telemetry.setMsTransmissionInterval(11);
+        telemetry.setMsTransmissionInterval(5);
         telemetry.addLine("Ce i in mana nu i minciuna");
         telemetry.update();
 
@@ -70,7 +70,7 @@ public class TeleOpRed extends LinearOpMode {
             for (LynxModule hub : allHubs) hub.clearBulkCache();
 
             DrivePowers powers = ManualDrive.fieldCentric(
-                    gamepad1.left_stick_y,
+                    -gamepad1.left_stick_y,
                     -gamepad1.left_stick_x,
                     -gamepad1.right_stick_x,
                     follower.pose().heading()
@@ -87,7 +87,7 @@ public class TeleOpRed extends LinearOpMode {
                 Shooter.state = Shooter.State.Idle;
             }
 
-            if(gamepad1.left_bumper && !shooter.is_shooting() && timer.milliseconds() > 250) {
+            if(gamepad1.right_bumper && !shooter.is_shooting() && timer.milliseconds() > 250) {
                 if(intake.is_intaking())
                     Intake.state = Intake.State.Stopped;
                 else
@@ -105,6 +105,8 @@ public class TeleOpRed extends LinearOpMode {
                 timer.reset();
             }
 
+            Globals.force_flower = gamepad1.left_trigger >= 0.25;
+
             // Failsafe buttons
 
             if (gamepad2.right_bumper && timer.milliseconds() > 250) {
@@ -121,31 +123,11 @@ public class TeleOpRed extends LinearOpMode {
 
             if (gamepad2.circle) Globals.offset_shooter -= 20;
 
-            if (gamepad2.options || gamepad1.options) {
+            if (gamepad2.ps || gamepad1.left_bumper) {
                 follower.setPose(new Pose(startingPose.x(), startingPose.y(), startingPose.heading()));
                 Globals.offset_shooter = 0.0;
                 Globals.offset_turret = 0.0;
             }
-
-//            if (gamepad2.options) {
-//                Pose current = follower.pose();
-//
-//                int closestIndex = 0;
-//                double closesetDistance = 144.5;
-//
-//                for (int i = 0; i < resetPose.length; i++) {
-//                    double distance = Math.hypot(resetPose[i].x() - current.x(), resetPose[i].y() - current.y());
-//
-//                    if (distance < closesetDistance) {
-//                        closesetDistance = distance;
-//                        closestIndex = i;
-//                    }
-//                }
-//
-//                Globals.offset_shooter = 0.0;
-//                Globals.offset_turret = 0.0;
-//                follower.setPose(resetPose[closestIndex]);
-//            }
 
 
             follower.update();
@@ -182,6 +164,7 @@ public class TeleOpRed extends LinearOpMode {
 
             telemetry.addData("looking at x: ", selectedGoal.x());
             telemetry.addData("looking at y: ", selectedGoal.y());
+            telemetry.addData("relativ angle: ", Turret.relative_angle);
 
             telemetry.addLine(" -- robot pose -- ");
 

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Valvoasilii;
 
+import com.bylazar.gamepad.Gamepad;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -43,31 +44,29 @@ public class TeleOpRed extends LinearOpMode {
         turret = new Turret(hardwareMap);
         intake = new Intake(hardwareMap);
         sensors = new Sensors(hardwareMap);
+        List<LynxModule> allHubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : allHubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
         Globals.alliance = Globals.Alliance.RED;
         Globals.faze = Globals.Faze.TeleOp;
 
-        follower.setPose(startingPose);
+//        follower.setPose(startingPose);
         follower.update();
 
-        telemetry.setMsTransmissionInterval(5);
+        telemetry.setMsTransmissionInterval(12);
         telemetry.addLine("Ce i in mana nu i minciuna");
         telemetry.update();
 
         timer.startTime();
+        loops.startTime();
 
         waitForStart();
 
-        List<LynxModule> allHubs = hardwareMap.getAll(LynxModule.class);
-
-        for (LynxModule hub : allHubs) {
-            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
-        }
-
-        loops.startTime();
 
         while (opModeIsActive()) {
             for (LynxModule hub : allHubs) hub.clearBulkCache();
+
+            follower.update();
 
             DrivePowers powers = ManualDrive.fieldCentric(
                     -gamepad1.left_stick_y,
@@ -79,58 +78,63 @@ public class TeleOpRed extends LinearOpMode {
             follower.manual(powers);
 
             if(gamepad1.right_trigger >= 0.25) {
-                Intake.state = Intake.State.Transfer;
-                Shooter.state = Shooter.State.Shoot;
+                shooter.state = Shooter.State.Shoot;
             } else {
-                if(Intake.state == Intake.State.Transfer)
-                    Intake.state = Intake.State.Intake;
-                Shooter.state = Shooter.State.Idle;
+                if(intake.state == Intake.State.Transfer)
+                    intake.state = Intake.State.Intake;
+                shooter.state = Shooter.State.Idle;
             }
 
             if(gamepad1.right_bumper && !shooter.is_shooting() && timer.milliseconds() > 250) {
                 if(intake.is_intaking())
-                    Intake.state = Intake.State.Stopped;
+                    intake.state = Intake.State.Stopped;
                 else
-                    Intake.state = Intake.State.Intake;
+                    intake.state = Intake.State.Intake;
 
                 timer.reset();
             }
 
             if(gamepad1.dpad_left && timer.milliseconds() > 250) {
                 if(intake.is_intaking())
-                    Intake.state = Intake.State.Stopped;
+                    intake.state = Intake.State.Stopped;
                 else
-                    Intake.state = Intake.State.Reverse;
+                    intake.state = Intake.State.Reverse;
 
                 timer.reset();
             }
-
-            Globals.force_flower = gamepad1.left_trigger >= 0.25;
 
             // Failsafe buttons
 
             if (gamepad2.right_bumper && timer.milliseconds() > 250) {
-                Globals.offset_turret += 0.5;
+                Globals.offset_turret += 1;
                 timer.reset();
             }
 
             if (gamepad2.left_bumper && timer.milliseconds() > 250) {
-                Globals.offset_turret -= 0.5;
+                Globals.offset_turret -= 1;
                 timer.reset();
             }
 
-            if (gamepad2.x) Globals.offset_shooter += 20;
+            if (gamepad2.x && timer.milliseconds() > 250) {
+                Globals.offset_shooter += 20;
+                timer.reset();
+            }
 
-            if (gamepad2.circle) Globals.offset_shooter -= 20;
+            if (gamepad2.circle && timer.milliseconds() > 250) {
+                Globals.offset_shooter -= 20;
+                timer.reset();
+            }
 
-            if (gamepad2.ps || gamepad1.left_bumper) {
+            if (gamepad2.ps || gamepad1.share) {
                 follower.setPose(new Pose(startingPose.x(), startingPose.y(), startingPose.heading()));
                 Globals.offset_shooter = 0.0;
                 Globals.offset_turret = 0.0;
             }
 
-
-            follower.update();
+            if (gamepad1.left_bumper && timer.milliseconds() >= 250) {
+                Globals.force_flower = !Globals.force_flower;
+                timer.reset();
+            }
 
             Pose pose = follower.pose();
             Velocity velo = follower.velocity();
@@ -147,6 +151,8 @@ public class TeleOpRed extends LinearOpMode {
             telemetry.addData("third sensor v: ", sensors.third_sensor.getVoltage());
             telemetry.addData("fourth sensor v: ", sensors.fourth_sensor.getVoltage());
             telemetry.addData("stopper v: ", sensors.readStopperAnalog());
+            telemetry.addData("stopper open: ", sensors.stopperOpen());
+
 
             telemetry.addLine(" -- shooter values -- ");
 
@@ -164,6 +170,9 @@ public class TeleOpRed extends LinearOpMode {
 
             telemetry.addData("looking at x: ", selectedGoal.x());
             telemetry.addData("looking at y: ", selectedGoal.y());
+            telemetry.addData("looking at: ", Globals.lookingAt);
+            telemetry.addData("target angle: ", Turret.target_angle);
+
             telemetry.addData("relativ angle: ", Turret.relative_angle);
 
             telemetry.addLine(" -- robot pose -- ");
@@ -171,6 +180,7 @@ public class TeleOpRed extends LinearOpMode {
             telemetry.addData("x", pose.x());
             telemetry.addData("y", pose.y());
             telemetry.addData("heading", Math.toDegrees(pose.heading()));
+            telemetry.addData("distance from goal", Globals.distanceFromGoal);
 
             telemetry.addLine(" -- offsets -- ");
 

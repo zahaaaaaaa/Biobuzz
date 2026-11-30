@@ -66,6 +66,7 @@ public class ShooterAutoTuner extends LinearOpMode {
     private double filterSum = 0.0;
 
     private double currentPower = 0.0;
+    private double lastRawVelocity = 0.0;
 
     // ================================================================
     // OP MODE
@@ -83,6 +84,8 @@ public class ShooterAutoTuner extends LinearOpMode {
         telemetry.addLine("Shooter Autotuner Ready.");
         telemetry.addLine("Custom Shooter subsystem loaded.");
         telemetry.addLine("Ensure flywheel is clear to spin freely.");
+        telemetry.addData("Battery V", "%.2f", getBatteryVoltage());
+        telemetry.addData("Nominal V", "%.2f", getSafeNominalVoltage());
         telemetry.update();
 
         waitForStart();
@@ -150,6 +153,11 @@ public class ShooterAutoTuner extends LinearOpMode {
                 "Max velocity (ticks/s)",
                 "%.1f",
                 maxObservedVelocity
+        );
+
+        telemetry.addData(
+                "Valid moving samples",
+                countMovingSamples(samples)
         );
 
         telemetry.update();
@@ -242,8 +250,22 @@ public class ShooterAutoTuner extends LinearOpMode {
     // SHOOTER CONTROL (Adaptat pentru Shooter.java)
     // ================================================================
 
+    private double getBatteryVoltage() {
+        if (voltageSensor == null) return 12.6;
+        double v = voltageSensor.getVoltage();
+        return (v > 1.0) ? v : 12.6;
+    }
+
+    private double getSafeNominalVoltage() {
+        double nom = Globals.nominalVoltage;
+        if (Double.isNaN(nom) || Double.isInfinite(nom) || nom <= 1.0) {
+            return 12.0;
+        }
+        return nom;
+    }
+
     private void setPower(double power) {
-        double voltageScaling = Globals.nominalVoltage / voltageSensor.getVoltage();
+        double voltageScaling = getSafeNominalVoltage() / getBatteryVoltage();
 
         currentPower =
                 Math.max(
@@ -258,7 +280,21 @@ public class ShooterAutoTuner extends LinearOpMode {
     }
 
     private double getVelocity() {
-        return shooter.velocity();
+        // Folosim Math.abs() în caz că direcția encoderului/motorului este inversată
+        // și păstrăm ultima valoare citită pentru debug.
+        double raw = shooter.velocity();
+        lastRawVelocity = raw;
+        return Math.abs(raw);
+    }
+
+    private int countMovingSamples(List<double[]> samples) {
+        int count = 0;
+        for (double[] s : samples) {
+            if (s[1] >= MIN_MOVING_VELOCITY) {
+                count++;
+            }
+        }
+        return count;
     }
 
     // ================================================================
@@ -295,6 +331,18 @@ public class ShooterAutoTuner extends LinearOpMode {
                         "Ramp power",
                         "%.3f",
                         power
+                );
+
+                telemetry.addData(
+                        "Applied power",
+                        "%.3f",
+                        currentPower
+                );
+
+                telemetry.addData(
+                        "Raw velocity",
+                        "%.1f",
+                        lastRawVelocity
                 );
 
                 telemetry.addData(
@@ -554,6 +602,12 @@ public class ShooterAutoTuner extends LinearOpMode {
                     oscillates
             );
 
+            telemetry.addData(
+                    "Raw velocity",
+                    "%.1f",
+                    lastRawVelocity
+            );
+
             telemetry.update();
 
             if (oscillates) {
@@ -607,6 +661,12 @@ public class ShooterAutoTuner extends LinearOpMode {
             telemetry.addData(
                     "Oscillated?",
                     oscillates
+            );
+
+            telemetry.addData(
+                    "Raw velocity",
+                    "%.1f",
+                    lastRawVelocity
             );
 
             telemetry.update();

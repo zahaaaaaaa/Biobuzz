@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems;
 
 //import android.health.connect.changelog.ChangeLogsRequest;
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.digitalchickenlabs.OctoQuad;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
@@ -11,12 +13,15 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 public class Sensors {
+    Follower follower;
+    private Pose startingPose = new Pose(7.25, 6.12, Math.toRadians(0));
     public AnalogInput first_sensor, third_sensor, fourth_sensor, second_sensor;
     AnalogInput stopper_a;
     OctoQuad octoQuad;
-    public static double stopper_open_voltage = 1.8;
+    public static double stopper_open_voltage = 1.84;
 
     // TRANSFER -----------------------
 
@@ -39,13 +44,15 @@ public class Sensors {
 
     public double readStopperAnalog() { return stopper_a.getVoltage(); }
     public boolean stopperOpen() { return (readStopperAnalog() > stopper_open_voltage); }
-    public Sensors(HardwareMap map) {
-        first_sensor = map.get(AnalogInput.class, "first");
-        second_sensor = map.get(AnalogInput.class, "second");
-        third_sensor = map.get(AnalogInput.class, "third");
-        fourth_sensor = map.get(AnalogInput.class, "fourth");
-        stopper_a = map.get(AnalogInput.class, "stopper_a");
+    public Sensors(HardwareMap hardwareMap) {
+        follower = Constants.create(hardwareMap);
 
-        octoQuad = map.get(OctoQuad.class, "octo");
+        first_sensor = hardwareMap.get(AnalogInput.class, "first");
+        second_sensor = hardwareMap.get(AnalogInput.class, "second");
+        third_sensor = hardwareMap.get(AnalogInput.class, "third");
+        fourth_sensor = hardwareMap.get(AnalogInput.class, "fourth");
+        stopper_a = hardwareMap.get(AnalogInput.class, "stopper_a");
+
+        octoQuad = hardwareMap.get(OctoQuad.class, "octo");
     }
 }

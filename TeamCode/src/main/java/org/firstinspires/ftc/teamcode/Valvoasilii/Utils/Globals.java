@@ -19,7 +19,7 @@ public class Globals {
     public static String motor_shooter = "shooter";
     public static String servo_left = "t_stanga", servo_right = "t_dreapta", servo_center = "t_mijloc";
     // SHOOTER + TURRET VARIABLES ----------------
-    public static double shooterOffset = 0.0;
+    public static double shooterOffset = 2.608307;
     public static double targetVel ,currentVel ,error;
     public static double distanceFromGoal, virtualDistanceFromGoal;
     public static double nominalVoltage = 12.0;
@@ -42,33 +42,38 @@ public class Globals {
     public static Faze faze;
 
     //Pedro Constants
-
-//    public static double xPodOffset = -2.17132, yPodOffset = -6.06400, headingScalar = 1.0198278675109866;
-//    public static double xPodOffset = -5.485, yPodOffset = -3.915, headingScalar = 1.130881504469513;
     public static double xPodOffset = -1.86, yPodOffset = -5.9123, headingScalar = 1.130881504469513;
-
-
 
     //Pedro Offical goals
 
     public final static Pose center = new Pose(70.75, 70.75);
-    public static double xOffset = 11.5, yOffset = 18;
-    public static Pose leftBlueGoal = center.plus(new Pose(xOffset-3, yOffset));
-    public static Pose leftRedGoal = center.plus(new Pose(-xOffset+1.5, yOffset));
+//    public static double xOffset = 11.5, yOffset = 18;
+    public static double xOffset = 23.25, yOffset = 25.45;
+    public static Pose leftBlueGoal = center.plus(new Pose(xOffset, yOffset));
+    public static Pose leftRedGoal = new Pose(50,85.7);
     public static Pose rightBlueGoal = center.plus(new Pose(xOffset, -yOffset));
-    public static Pose rightRedGoal = center.plus(new Pose(-xOffset-2, -yOffset));
-
+    public static Pose rightRedGoal = new Pose(52,41.5);
+//    x = 49 y = 46.8 rightredgoal
+    public static String leftBlue = "leftBlueGoal", leftRed = "leftRedGoal", rightBlue = "rightBlueGoal", rightRed = "rightRedGoal";
+    public static String lookingAt = "";
     public static Pose getSelectedGoal(Alliance alliance,Pose currentPose) {
         if (alliance == Alliance.BLUE) {
-            if (currentPose.y() > center.y())
+            if (currentPose.y() > center.y()) {
+                lookingAt = leftBlue;
                 return leftBlueGoal;
-            else
+            } else {
+                lookingAt = rightBlue;
                 return rightBlueGoal;
+
+            }
         } else {
-            if (currentPose.y() > center.y())
+            if (currentPose.y() > center.y()) {
+                lookingAt = leftRed;
                 return leftRedGoal;
-            else
+            } else {
+                lookingAt = rightRed;
                 return rightRedGoal;
+            }
         }
     }
 }

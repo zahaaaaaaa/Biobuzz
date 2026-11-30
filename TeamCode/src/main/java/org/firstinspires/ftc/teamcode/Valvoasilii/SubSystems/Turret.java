@@ -19,10 +19,10 @@ public class Turret {
     final TelemetryManager telemetryM;
     CachingServo servoLeft,servoRight,servoCenter;
     Sensors sensors;
-    public static double pos_test = 0.56;
+    public static double pos_test = 0.5;
     public static double target_angle, relative_angle, target_position;
     public static double shooterWorldX, shooterWorldY;
-    public static double MIN_ANGLE = -160,  MAX_ANGLE = 160, MIN_POS = 0.130, MAX_POS = 0.877, heading_comp;
+    public static double MIN_ANGLE = -160,  MAX_ANGLE = 160, MIN_POS = 0.1266666, MAX_POS = 0.8733333, heading_comp;
     //max pos 0.92
     //min pos 0.182
     public static double xGoal, yGoal;
@@ -30,8 +30,16 @@ public class Turret {
         FailSafe,
         Normal
     }
-    public static State state;
-    public void moveTo(double pos) { servoLeft.setPosition(pos); servoRight.setPosition(pos); servoCenter.setPosition(pos);}
+    public State state;
+//    public void moveTo(double pos) { servoCenter.setPosition(pos);}
+//    public void moveTo(double pos) {servoRight.setPosition(pos);}
+//    public void moveTo(double pos) { servoLeft.setPosition(pos + 0.004);}
+
+    public void moveTo(double pos) {
+        servoCenter.setPosition(pos);
+        servoRight.setPosition(pos);
+        servoLeft.setPosition(pos);
+    }
 
     public void update(double x, double y, double vx, double vy, double vh,double heading) {
 
@@ -71,7 +79,7 @@ public class Turret {
             target_angle = Math.atan2(ghostY - shooterWorldY, ghostX - shooterWorldX) + Math.PI + cleanVh * heading_comp;
 
         } else
-            target_angle = Math.atan2(yGoal - shooterWorldY, xGoal - shooterWorldX) + Math.PI ;
+            target_angle = Math.atan2(yGoal - shooterWorldY, xGoal - shooterWorldX) + Math.PI;
 
         // CALCUL TARGET ----------------------------------------------------
 

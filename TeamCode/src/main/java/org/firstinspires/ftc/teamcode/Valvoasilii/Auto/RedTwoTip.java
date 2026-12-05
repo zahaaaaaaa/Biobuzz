@@ -7,12 +7,14 @@ import static com.pedropathing.api.Paths.path;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 
+import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Vector;
 import com.pedropathing.math.Velocity;
 import com.pedropathing.paths.Path;
+import com.pedropathing.paths.interpolator.Interpolator;
 import com.pedropathing.utils.Timer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -37,26 +39,24 @@ public class RedTwoTip extends OpMode {
     private Timer pathTimer;
 
     // Poses
-    private final Pose startPose = poseFactory.of(24, 24, 0);
-    private final Pose cornerIntakePose = poseFactory.of(48, 48, 90);
-    private final Pose shootingPose = poseFactory.of(100, 100 , 100);
-    private final Pose shootingPose2 = poseFactory.of(1120, 100 , 100);
-    private final Pose flowerPose = poseFactory.of(100, 100 , 100);
-
-//    private final Pose parkPose = poseFactory.of(72, 48, 90);
+    private final Pose startPose = poseFactory.of(38.5, 8, 180);
+    private final Pose cornerIntakePose = poseFactory.of(8.28, 8, 180);
+    private final Pose preFlowerPose = poseFactory.of(42.39, 125 , 75);
+    private final Pose preFlowerSwitchPose = poseFactory.of(42.3864, 125, 180);
+    private final Pose intakeFlowerPose = poseFactory.of(46.59,130.8, 90);
 
     // Path methods
     private Path goCornerIntake() {
         return line(startPose, cornerIntakePose).linear(startPose, cornerIntakePose);
     }
-
-    private Path goScore() {
-        return line(cornerIntakePose, shootingPose).tangent();
+    private Path goPreFlower() {
+        return Paths.line(cornerIntakePose, preFlowerPose).heading(Interpolator.piecewise()
+                        .until(0.1, Interpolator.constant(preFlowerSwitchPose))
+                        .until(1, Interpolator.tangent));
     }
 
-
-    private Path goFlower() {
-        return line(shootingPose2, flowerPose).tangent();
+    private Path intakeFlower() {
+        return Paths.line(preFlowerPose,intakeFlowerPose).constant(intakeFlowerPose.heading());
     }
 
 
@@ -69,42 +69,46 @@ public class RedTwoTip extends OpMode {
         switch (pathState) {
             case 0:
                 shooter.state = Shooter.State.Shoot;
-                setPathState(1);
+                if (pathTimer.milliseconds() > 500){
+                    follower.follow(goCornerIntake());
+                    setPathState(1);
+                }
                 break;
             case 1:
-                if (pathTimer.seconds() > 2) {
+                if (pathTimer.milliseconds() > 500) {
                     shooter.state = Shooter.State.Idle;
                     intake.state = Intake.State.Intake;
-                    follower.follow(goCornerIntake());
                     setPathState(2);
                 }
                 break;
             case 2:
-                if(Globals.fourth_ball || pathTimer.seconds() > 5) {
-                    follower.follow(goScore());
+                if (Globals.fourth_ball || pathTimer.seconds() > 1) {
+                    follower.follow(goPreFlower());
                     setPathState(3);
                 }
                 break;
             case 3:
-                if(pathTimer.seconds() > 4) {
-                    shooter.state = Shooter.State.Shoot;
+                if (follower.parametricCompletion() > 0.8)
+                    Globals.force_flower = true;
+
+                if (follower.parametricCompletion() > 0.995) {
+                    follower.follow(intakeFlower());
                     setPathState(4);
                 }
+
                 break;
             case 4:
-                if(pathTimer.seconds() > 2) {
-                    Globals.force_flower = true;
-                    shooter.state = Shooter.State.Idle;
-                    intake.state = Intake.State.Intake;
-                    follower.follow(goFlower());
+                shooter.state = Shooter.State.Shoot;
+                if (pathTimer.seconds() > 3) {
                     setPathState(5);
                 }
                 break;
             case 5:
+                shooter.state = Shooter.State.Idle;
+                intake.state = Intake.State.Intake;
                 break;
         }
     }
-
 
     @Override
     public void init() {
@@ -128,6 +132,10 @@ public class RedTwoTip extends OpMode {
         setPathState(0);
     }
 
+    @Override
+    public void stop() {
+        Globals.autonomusEndPose = new Pose(follower.pose().x(), follower.pose().y(), follower.pose().heading());
+    }
 
     @Override
     public void loop() {
@@ -136,7 +144,7 @@ public class RedTwoTip extends OpMode {
 
         shooter.update(pose.x(), pose.y(), velo.vx, velo.vy, pose.heading());
         turret.update(pose.x(), pose.y(), velo.vx, velo.vy, velo.omega , pose.heading());
-        intake.update();
+        intake.update(gamepad1);
 
         update();
 

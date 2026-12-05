@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.Valvoasilii;
 
-import com.bylazar.gamepad.Gamepad;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -29,7 +28,8 @@ public class TeleOpRed extends LinearOpMode {
     Sensors sensors;
     ElapsedTime timer = new ElapsedTime();
     ElapsedTime loops = new ElapsedTime();
-    Pose startingPose = new Pose(7.25, 6.12, Math.toRadians(0));
+    Pose startingPose = new Pose(37.4, 71, Math.toRadians(0));
+    public static double heading_speed = 0.0;
 //    Pose[] resetPose = {
 //            new Pose(7.25, 6.12, Math.toRadians(0)),
 //            new Pose(0,0,Math.toRadians(0)),
@@ -44,16 +44,18 @@ public class TeleOpRed extends LinearOpMode {
         turret = new Turret(hardwareMap);
         intake = new Intake(hardwareMap);
         sensors = new Sensors(hardwareMap);
-        List<LynxModule> allHubs = hardwareMap.getAll(LynxModule.class);
-        for (LynxModule hub : allHubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
         Globals.alliance = Globals.Alliance.RED;
         Globals.faze = Globals.Faze.TeleOp;
+        Globals.sotmActive = true;
 
-//        follower.setPose(startingPose);
+        shooter.state = Shooter.State.Idle;
+        turret.state = Turret.State.Normal;
+
+        follower.setPose(new Pose(follower.pose().x(), follower.pose().y(),follower.pose().heading()));
         follower.update();
 
-        telemetry.setMsTransmissionInterval(12);
+        telemetry.setMsTransmissionInterval(15);
         telemetry.addLine("Ce i in mana nu i minciuna");
         telemetry.update();
 
@@ -62,6 +64,8 @@ public class TeleOpRed extends LinearOpMode {
 
         waitForStart();
 
+        List<LynxModule> allHubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : allHubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
         while (opModeIsActive()) {
             for (LynxModule hub : allHubs) hub.clearBulkCache();
@@ -106,12 +110,12 @@ public class TeleOpRed extends LinearOpMode {
             // Failsafe buttons
 
             if (gamepad2.right_bumper && timer.milliseconds() > 250) {
-                Globals.offset_turret += 1;
+                Globals.offset_turret -= 1;
                 timer.reset();
             }
 
             if (gamepad2.left_bumper && timer.milliseconds() > 250) {
-                Globals.offset_turret -= 1;
+                Globals.offset_turret += 1;
                 timer.reset();
             }
 
@@ -136,11 +140,20 @@ public class TeleOpRed extends LinearOpMode {
                 timer.reset();
             }
 
+            if (gamepad2.triangle && timer.milliseconds() >= 250) {
+                if (turret.state == Turret.State.Normal)
+                    turret.state = Turret.State.FailSafe;
+                else
+                    turret.state = Turret.State.Normal;
+
+                timer.reset();
+            }
+
             Pose pose = follower.pose();
             Velocity velo = follower.velocity();
             shooter.update(pose.x(), pose.y(), velo.vx, velo.vy, pose.heading());
             turret.update(pose.x(), pose.y(), velo.vx, velo.vy, velo.omega , pose.heading());
-            intake.update();
+            intake.update(gamepad1);
 
             Pose selectedGoal = Globals.getSelectedGoal(Globals.alliance,new Pose(pose.x(), pose.y()));
 
@@ -153,18 +166,28 @@ public class TeleOpRed extends LinearOpMode {
             telemetry.addData("stopper v: ", sensors.readStopperAnalog());
             telemetry.addData("stopper open: ", sensors.stopperOpen());
 
+            telemetry.addLine(" -- robot pose -- ");
+
+            telemetry.addData("x", pose.x());
+            telemetry.addData("y", pose.y());
+            telemetry.addData("heading", Math.toDegrees(pose.heading()));
+            telemetry.addData("distance from goal", Globals.distanceFromGoal);
+            telemetry.addData("virtual distance", Globals.virtualDistanceFromGoal);
+            telemetry.addData("vel x", velo.vx);
+            telemetry.addData("vel y", velo.vy);
+            telemetry.addData("vel heading", velo.omega);
+            telemetry.addData("time of flight", Globals.getTimeOfFlight(Globals.distanceFromGoal));
+
+            telemetry.addData("ghostx", Globals.ghostX);
+            telemetry.addData("ghosty", Globals.ghotY);
+
+            telemetry.addData("pred robot x" , Globals.predRobotX);
+            telemetry.addData("pred robot y", Globals.predRobotY);
 
             telemetry.addLine(" -- shooter values -- ");
 
-            telemetry.addData("vel" , Globals.currentVel);
-            telemetry.addData("error, ",Globals.error);
-
-            telemetry.addLine(" -- balls in robot -- ");
-
-            telemetry.addData("first ball", Globals.first_ball);
-            telemetry.addData("second ball", Globals.second_ball);
-            telemetry.addData("third ball", Globals.third_ball);
-            telemetry.addData("fourth ball", Globals.fourth_ball);
+            telemetry.addData("vel" , Globals.Shooter.velocity);
+            telemetry.addData("error, ", Globals.Shooter.error);
 
             telemetry.addLine(" -- looking at goal -- ");
 
@@ -172,20 +195,19 @@ public class TeleOpRed extends LinearOpMode {
             telemetry.addData("looking at y: ", selectedGoal.y());
             telemetry.addData("looking at: ", Globals.lookingAt);
             telemetry.addData("target angle: ", Turret.target_angle);
-
             telemetry.addData("relativ angle: ", Turret.relative_angle);
-
-            telemetry.addLine(" -- robot pose -- ");
-
-            telemetry.addData("x", pose.x());
-            telemetry.addData("y", pose.y());
-            telemetry.addData("heading", Math.toDegrees(pose.heading()));
-            telemetry.addData("distance from goal", Globals.distanceFromGoal);
 
             telemetry.addLine(" -- offsets -- ");
 
             telemetry.addData("offset turret deg: ", Globals.offset_turret);
             telemetry.addData("offset shooter vel: ", Globals.offset_shooter);
+
+            telemetry.addLine(" -- balls in robot -- ");
+
+            telemetry.addData("first ball", Globals.first_ball);
+            telemetry.addData("second ball", Globals.second_ball);
+            telemetry.addData("third ball", Globals.third_ball);
+            telemetry.addData("fourth ball", Globals.fourth_ball);
 
             telemetry.addLine(" -- loop time -- ");
 

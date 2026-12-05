@@ -1,12 +1,21 @@
 package org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
+
+import com.pedropathing.controllers.Controller;
+import com.pedropathing.controllers.PIDController;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.ServoImpl;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
 
 import dev.frozenmilk.dairy.cachinghardware.CachingDcMotorEx;
@@ -14,12 +23,15 @@ import dev.frozenmilk.dairy.cachinghardware.CachingServo;
 
 @Configurable
 public class Intake {
+    final TelemetryManager telemetryM;
     Sensors sensors;
     CachingDcMotorEx transfer, intake;
-    CachingServo flower, dropdown;
-    public static double flower_up = 0.99, flower_down = 0.29;
-    public static double dropdown_up = 0.5, dropdown_down = 0.4;
-    public static double transfer_pow = 1.0, intake_pow = 1.0, pid_pow;
+    public CachingServo flower, dropdown;
+    private static double flower_up = 0.8, flower_down = 0.1;
+    private static double dropdown_up = 0.68, dropdown_down = 0.775;
+    private static double transfer_pow = 0.75, intake_pow = 1.0;
+
+    VoltageSensor voltageSensorIntake;
 
     public enum State {
         Intake,
@@ -29,15 +41,18 @@ public class Intake {
     }
     public State state;
 
-    public void update() {
+    public void update(Gamepad gamepad) {
         sensors.checkFullTransfer();
-        if(Globals.start_transfer)
+
+        if (Globals.start_transfer)
             state = State.Transfer;
 
         switch (state) {
             case Intake:
-                flower.setPosition( (Globals.force_flower) ? flower_down : flower_up );
+                flower.setPosition((Globals.force_flower) ? flower_down : flower_up);
+
                 if (Globals.fourth_ball) {
+                    gamepad.rumble(250);
                     intake.setPower(0);
                     dropdown.setPosition(dropdown_up);
                 } else {
@@ -53,13 +68,14 @@ public class Intake {
                 intake.setPower(0);
                 transfer.setPower(0);
                 dropdown.setPosition(dropdown_up);
-                flower.setPosition( (Globals.force_flower) ? flower_down : flower_up );
+
+                flower.setPosition((Globals.force_flower) ? flower_down : flower_up);
 
                 break;
             case Transfer:
                 intake.setPower(transfer_pow);
                 transfer.setPower(transfer_pow);
-                flower.setPosition( (Globals.force_flower) ? flower_down : flower_up );
+                flower.setPosition((Globals.force_flower) ? flower_down : flower_up);
                 dropdown.setPosition(dropdown_down);
 
                 break;
@@ -71,6 +87,7 @@ public class Intake {
                 break;
         }
     }
+
     public boolean is_intaking() {
         return intake.getPower() != 0;
     }
@@ -90,9 +107,16 @@ public class Intake {
         intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
+        flower.scaleRange(flower_down,flower_up);
+
         state = State.Intake;
         sensors.resetTransfer();
-//        flower.setPosition(flower_up);
+        flower.setPosition(flower_up);
         dropdown.setPosition(dropdown_down);
+
+        voltageSensorIntake = hardwareMap.voltageSensor.iterator().next();
+
+        telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
+
     }
 }

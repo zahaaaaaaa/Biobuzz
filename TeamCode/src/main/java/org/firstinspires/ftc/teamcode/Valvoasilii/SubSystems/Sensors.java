@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems;
 //import android.health.connect.changelog.ChangeLogsRequest;
 
 import com.pedropathing.follower.Follower;
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.digitalchickenlabs.OctoQuad;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
@@ -15,13 +16,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
+@Configurable
 public class Sensors {
-    Follower follower;
-    private Pose startingPose = new Pose(7.25, 6.12, Math.toRadians(0));
     public AnalogInput first_sensor, third_sensor, fourth_sensor, second_sensor;
     AnalogInput stopper_a;
-    OctoQuad octoQuad;
-    public static double stopper_open_voltage = 1.84;
+    public static double stopper_open_voltage = 1.35;
 
     // TRANSFER -----------------------
 
@@ -37,22 +36,16 @@ public class Sensors {
         Globals.third_ball = false; Globals.fourth_ball = false;
     }
 
-    public double getTOF(double distance) {return 0;}
-
 
     //STOPPER -----------------------
 
     public double readStopperAnalog() { return stopper_a.getVoltage(); }
     public boolean stopperOpen() { return (readStopperAnalog() > stopper_open_voltage); }
     public Sensors(HardwareMap hardwareMap) {
-        follower = Constants.create(hardwareMap);
-
         first_sensor = hardwareMap.get(AnalogInput.class, "first");
         second_sensor = hardwareMap.get(AnalogInput.class, "second");
         third_sensor = hardwareMap.get(AnalogInput.class, "third");
         fourth_sensor = hardwareMap.get(AnalogInput.class, "fourth");
         stopper_a = hardwareMap.get(AnalogInput.class, "stopper_a");
-
-        octoQuad = hardwareMap.get(OctoQuad.class, "octo");
     }
 }

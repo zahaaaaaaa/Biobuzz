@@ -5,6 +5,7 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -12,6 +13,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
+import org.firstinspires.ftc.robotcontroller.external.samples.UtilityOctoQuadConfigMenu;
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
 
 import dev.frozenmilk.dairy.cachinghardware.CachingDcMotorEx;
@@ -23,9 +26,9 @@ public class Shooter {
     public CachingDcMotorEx shooter1, shooter2;
     CachingServo stopper;
     Sensors sensors;
-    public static double kP = 0.01, kV = 0.00038, kS = 0.045;
+    public static double kP = 0.009, kV = 0.00038, kS = 0.045;
     public static double targetVel , error, pow;
-    public static double stopperOpen = 0.605 , stopperClose = 0.4;
+    public static double stopperOpen = 0.4 , stopperClose = 0.25;
     public double shooterWorldX , shooterWorldY;
     public static boolean start = false;
     double xGoal, yGoal;
@@ -49,18 +52,20 @@ public class Shooter {
 
         if(Globals.sotmActive) {
             double cleanVx = (Math.abs(vx) < Globals.deadBandShooter) ? 0 : vx;
-            double cleanVy = (Math.abs(vy) < Globals.deadBandTurret) ? 0 : vy;
+            double cleanVy = (Math.abs(vy) < Globals.deadBandShooter) ? 0 : vy;
 
             double staticDistance = Math.hypot(xGoal - shooterWorldX, yGoal - shooterWorldY);
 
-            double timeToGoal = sensors.getTOF(staticDistance);
+            double timeToGoal = Globals.getTimeOfFlight(staticDistance);
 
             double predRobotX = shooterWorldX + (cleanVx * timeToGoal);
             double predRobotY = shooterWorldY + (cleanVy * timeToGoal);
 
+            Globals.predRobotX = predRobotX;
+            Globals.predRobotY = predRobotY;
+
             Globals.virtualDistanceFromGoal = Math.hypot(xGoal - predRobotX, yGoal - predRobotY);
-//            targetVel = calculateShooterRPM(Globals.virtualDistanceFromGoal);
-//            targetVel = calculateShooterRPM(testVel);
+            targetVel = calculateShooterRPM(Globals.virtualDistanceFromGoal);
 
         } else {
             Globals.distanceFromGoal = Math.hypot(xGoal - shooterWorldX,  yGoal - shooterWorldY);
@@ -70,9 +75,9 @@ public class Shooter {
         double vel = velocity();
         error = targetVel - vel;
 
-        Globals.currentVel = vel;
-        Globals.targetVel = targetVel;
-        Globals.error = error;
+        Globals.Shooter.velocity = vel;
+        Globals.Shooter.targetVelocity = targetVel;
+        Globals.Shooter.error = error;
 
         // STATES ----------------------------------------------------
 
@@ -104,13 +109,13 @@ public class Shooter {
         // APLICARE PUTERE ----------------------------------------------------
 
         if (start) {
-            double voltageScaling = Globals.nominalVoltage / voltageSensorShooter.getVoltage();
+//            double voltageScaling = Globals.nominalVoltage / voltageSensorShooter.getVoltage();
 
             double feedForward = (kV * targetVel) + kS;
             double proportional = kP * (error);
 
-            pow = (feedForward + proportional) * voltageScaling;
-//            pow = (feedForward + proportional);
+//            pow = (feedForward + proportional) * voltageScaling;
+            pow = (feedForward + proportional);
 
             pow = Math.max(-1.0, Math.min(1.0, pow));
             power(pow);
@@ -118,20 +123,29 @@ public class Shooter {
 
         telemetryM.addData("Shooter Target Vel", targetVel);
         telemetryM.addData("Shooter Current Vel", vel);
-        telemetryM.addData("Shooter Error", error);
-        telemetryM.addData("Shooter Power", pow);
         telemetryM.update();
 
     }
 
-    public double calculateShooterRPM(double distance) {
-//        return ((0.0266667 * Math.pow(distance,3) ) - 3.2 * Math.pow(distance,2) + (131.33333 * distance) - 420);
-        return clamp(((0.0266667 * Math.pow(distance,3) ) - 3.2 * Math.pow(distance,2) + (131.33333 * distance) - 420), 1380, 1500);
-    }
+//    public double calculateShooterRPM(double distance) {
+//        double rpm = -0.0000833333 * Math.pow(distance, 4)
+//                + 0.0216667 * Math.pow(distance, 3)
+//                - 1.89167 * Math.pow(distance, 2)
+//                + 72.83333 * distance
+//                + 300;
+//
+//        return Globals.clamp(rpm, 1300, 1600);
+//    } // quatric
 
-    private double clamp(double x,double min,double max) {
-        return Math.max(min,Math.min(x,max));
-    }
+    public double calculateShooterRPM(double distance) {
+        double rpm = 0.005 * Math.pow(distance, 3)
+                - 0.678571 * Math.pow(distance, 2)
+                + 34.85714 * distance
+                + 730.28571;
+
+        return Globals.clamp(rpm, 1300, 1600);
+    }// cubic
+
 
     public boolean is_shooting() {
         return state == State.Shoot;
@@ -143,10 +157,9 @@ public class Shooter {
     public double velocity() {
         return shooter1.getVelocity();
     }
-
     public Shooter(HardwareMap map) {
-        shooter1 = new CachingDcMotorEx(map.get(DcMotorEx.class, "shooter"));
-        shooter2 = new CachingDcMotorEx(map.get(DcMotorEx.class, "shooter2"));
+        shooter1 = new CachingDcMotorEx(map.get(DcMotorEx.class, Globals.motor_shooter1));
+        shooter2 = new CachingDcMotorEx(map.get(DcMotorEx.class, Globals.motor_shooter2));
         stopper = new CachingServo(map.get(Servo.class, Globals.servo_stopper));
 
         shooter1.setDirection(DcMotorSimple.Direction.REVERSE);

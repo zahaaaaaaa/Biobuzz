@@ -19,10 +19,10 @@ public class Turret {
     final TelemetryManager telemetryM;
     CachingServo servoLeft,servoRight,servoCenter;
     Sensors sensors;
-    public static double pos_test = 0.5;
+    public static double pos_test = 0.498;
     public static double target_angle, relative_angle, target_position;
     public static double shooterWorldX, shooterWorldY;
-    public static double MIN_ANGLE = -160,  MAX_ANGLE = 160, MIN_POS = 0.1266666, MAX_POS = 0.8733333, heading_comp;
+    public static double MIN_ANGLE = -140,  MAX_ANGLE = 160, MIN_POS = 0.1651111111, MAX_POS = 0.8804444444, heading_comp = 0.0;
     //max pos 0.92
     //min pos 0.182
     public static double xGoal, yGoal;
@@ -31,9 +31,6 @@ public class Turret {
         Normal
     }
     public State state;
-//    public void moveTo(double pos) { servoCenter.setPosition(pos);}
-//    public void moveTo(double pos) {servoRight.setPosition(pos);}
-//    public void moveTo(double pos) { servoLeft.setPosition(pos + 0.004);}
 
     public void moveTo(double pos) {
         servoCenter.setPosition(pos);
@@ -62,24 +59,19 @@ public class Turret {
 
             double cleanVh = (Math.abs(vh) < deadzone) ? 0 : vh;
 
-            double ghostX, ghostY;
+            double timeToGoal = Globals.getTimeOfFlight(Globals.virtualDistanceFromGoal);
 
-            double timeToGoal = sensors.getTOF(Globals.virtualDistanceFromGoal);
+            double ghostX = xGoal - (cleanVx * timeToGoal);
+            double ghostY = yGoal - (cleanVy * timeToGoal);
 
-            ghostX = shooterWorldX + (cleanVx * timeToGoal);
-            ghostY = shooterWorldY + (cleanVy * timeToGoal);
+            Globals.ghostX = ghostX;
+            Globals.ghotY = ghostY;
 
-//            double rotationalVx = -cleanVh * Globals.shooterOffset * Math.sin(heading);
-//            double rotationalVy =  cleanVh * Globals.shooterOffset * Math.cos(heading);
-//
-//            ghostX = shooterWorldX + (cleanVx + rotationalVx) * timeToGoal;
-//            ghostY = shooterWorldY + (cleanVy + rotationalVy) * timeToGoal;
-//
-//            target_angle = Math.atan2(ghostY - shooterWorldY, ghostX - shooterWorldX) + Math.PI;
-            target_angle = Math.atan2(ghostY - shooterWorldY, ghostX - shooterWorldX) + Math.PI + cleanVh * heading_comp;
-
-        } else
+//            target_angle = Math.atan2(ghostY - shooterWorldY, ghostX - shooterWorldX) + Math.PI + cleanVh * heading_comp;
+            target_angle = Math.atan2(ghostY - shooterWorldY, ghostX - shooterWorldX) + Math.PI;
+        } else {
             target_angle = Math.atan2(yGoal - shooterWorldY, xGoal - shooterWorldX) + Math.PI;
+        }
 
         // CALCUL TARGET ----------------------------------------------------
 
@@ -96,7 +88,7 @@ public class Turret {
         switch (state) {
             case FailSafe:
 
-                moveTo(0.5); // MIJLOC SPRE SPATE
+                moveTo(pos_test); // MIJLOC SPRE SPATE
 
                 break;
             case Normal:

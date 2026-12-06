@@ -29,7 +29,7 @@ public class Intake {
     public CachingServo flower, dropdown;
     private static double flower_up = 0.8, flower_down = 0.1;
     private static double dropdown_up = 0.68, dropdown_down = 0.775;
-    private static double transfer_pow = 0.75, intake_pow = 1.0;
+    private static double transfer_pow = 0.9, intake_pow = 1.0;
 
     VoltageSensor voltageSensorIntake;
 
@@ -52,7 +52,8 @@ public class Intake {
                 flower.setPosition((Globals.force_flower) ? flower_down : flower_up);
 
                 if (Globals.fourth_ball) {
-                    gamepad.rumble(250);
+                    if (Globals.faze == Globals.Faze.TeleOp)
+                        gamepad.rumble(50);
                     intake.setPower(0);
                     dropdown.setPosition(dropdown_up);
                 } else {
@@ -74,7 +75,7 @@ public class Intake {
                 break;
             case Transfer:
                 intake.setPower(transfer_pow);
-                transfer.setPower(transfer_pow);
+                transfer.setPower(transfer_pow * 0.75);
                 flower.setPosition((Globals.force_flower) ? flower_down : flower_up);
                 dropdown.setPosition(dropdown_down);
 
@@ -107,7 +108,7 @@ public class Intake {
         intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        flower.scaleRange(flower_down,flower_up);
+//        flower.scaleRange(flower_down, flower_up); // .1 și .8
 
         state = State.Intake;
         sensors.resetTransfer();

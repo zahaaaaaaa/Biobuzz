@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Intake;
 import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Sensors;
 import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Shooter;
@@ -18,6 +19,7 @@ import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.List;
+import java.util.Locale;
 
 @TeleOp(name = "TeleOp Red")
 public class TeleOpRed extends LinearOpMode {
@@ -29,7 +31,6 @@ public class TeleOpRed extends LinearOpMode {
     ElapsedTime timer = new ElapsedTime();
     ElapsedTime loops = new ElapsedTime();
     Pose startingPose = new Pose(37.4, 71, Math.toRadians(0));
-    public static double heading_speed = 0.0;
 //    Pose[] resetPose = {
 //            new Pose(7.25, 6.12, Math.toRadians(0)),
 //            new Pose(0,0,Math.toRadians(0)),
@@ -47,7 +48,7 @@ public class TeleOpRed extends LinearOpMode {
 
         Globals.alliance = Globals.Alliance.RED;
         Globals.faze = Globals.Faze.TeleOp;
-        Globals.sotmActive = true;
+        Globals.sotmActive = false;
 
         shooter.state = Shooter.State.Idle;
         turret.state = Turret.State.Normal;
@@ -98,11 +99,13 @@ public class TeleOpRed extends LinearOpMode {
                 timer.reset();
             }
 
-            if(gamepad1.dpad_left && timer.milliseconds() > 250) {
+            if((gamepad1.dpad_left || gamepad2.dpad_left) && timer.milliseconds() > 250) {
                 if(intake.is_intaking())
                     intake.state = Intake.State.Stopped;
-                else
+                else {
+                    sensors.resetTransfer();
                     intake.state = Intake.State.Reverse;
+                }
 
                 timer.reset();
             }
@@ -110,12 +113,12 @@ public class TeleOpRed extends LinearOpMode {
             // Failsafe buttons
 
             if (gamepad2.right_bumper && timer.milliseconds() > 250) {
-                Globals.offset_turret -= 1;
+                Globals.offset_turret += 1;
                 timer.reset();
             }
 
             if (gamepad2.left_bumper && timer.milliseconds() > 250) {
-                Globals.offset_turret += 1;
+                Globals.offset_turret -= 1;
                 timer.reset();
             }
 
@@ -129,7 +132,7 @@ public class TeleOpRed extends LinearOpMode {
                 timer.reset();
             }
 
-            if (gamepad2.ps || gamepad1.share) {
+            if (gamepad2.share || gamepad1.share) {
                 follower.setPose(new Pose(startingPose.x(), startingPose.y(), startingPose.heading()));
                 Globals.offset_shooter = 0.0;
                 Globals.offset_turret = 0.0;
@@ -179,7 +182,7 @@ public class TeleOpRed extends LinearOpMode {
             telemetry.addData("time of flight", Globals.getTimeOfFlight(Globals.distanceFromGoal));
 
             telemetry.addData("ghostx", Globals.ghostX);
-            telemetry.addData("ghosty", Globals.ghotY);
+            telemetry.addData("ghosty", Globals.ghostY);
 
             telemetry.addData("pred robot x" , Globals.predRobotX);
             telemetry.addData("pred robot y", Globals.predRobotY);

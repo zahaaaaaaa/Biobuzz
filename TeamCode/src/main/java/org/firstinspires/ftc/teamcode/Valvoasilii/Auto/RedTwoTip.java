@@ -114,6 +114,7 @@ public class RedTwoTip extends OpMode {
     public void init() {
         Globals.alliance = Globals.Alliance.RED;
         Globals.faze = Globals.Faze.Auto;
+        Globals.sotmActive = false;
 
         pathTimer = new Timer();
 
@@ -124,6 +125,9 @@ public class RedTwoTip extends OpMode {
 
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
+        Pose pose = follower.pose();
+        Velocity velo = follower.velocity();
+        turret.update(pose.x(), pose.y(), velo.vx, velo.vy, velo.omega , pose.heading());
         follower.update();
     }
 

@@ -55,7 +55,7 @@ public class Globals {
     }
 
     public static double predRobotY,predRobotX;
-    public static double ghostX,ghotY;
+    public static double ghostX,ghostY;
 
     // -- enums --
 
@@ -73,13 +73,10 @@ public class Globals {
     // -- goals pose pedro --
 
     public static Pose center = new Pose(70.75,70.75);
-    public static double xOffset = 23.25, yOffset = 25.45;
-
     public static Pose leftBlueGoal = new Pose(84.5, 87.5);
     public static Pose leftRedGoal = new Pose(58,87.5);
     public static Pose rightBlueGoal = new Pose(84.5, 53);
     public static Pose rightRedGoal = new Pose(58,53);
-
     public static String leftBlue = "leftBlueGoal", leftRed = "leftRedGoal", rightBlue = "rightBlueGoal", rightRed = "rightRedGoal";
     public static String lookingAt = "";
     public static Pose getSelectedGoal(Globals.Alliance alliance, Pose currentPose) {

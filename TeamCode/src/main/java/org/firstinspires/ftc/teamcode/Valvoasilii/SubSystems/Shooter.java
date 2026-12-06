@@ -26,7 +26,7 @@ public class Shooter {
     public CachingDcMotorEx shooter1, shooter2;
     CachingServo stopper;
     Sensors sensors;
-    public static double kP = 0.009, kV = 0.00038, kS = 0.045;
+    public static double kP = 0.006, kV = 0.00037, kS = 0.042;
     public static double targetVel , error, pow;
     public static double stopperOpen = 0.4 , stopperClose = 0.25;
     public double shooterWorldX , shooterWorldY;
@@ -65,7 +65,7 @@ public class Shooter {
             Globals.predRobotY = predRobotY;
 
             Globals.virtualDistanceFromGoal = Math.hypot(xGoal - predRobotX, yGoal - predRobotY);
-            targetVel = calculateShooterRPM(Globals.virtualDistanceFromGoal);
+//            targetVel = calculateShooterRPM(Globals.virtualDistanceFromGoal);
 
         } else {
             Globals.distanceFromGoal = Math.hypot(xGoal - shooterWorldX,  yGoal - shooterWorldY);

@@ -1,11 +1,18 @@
 package org.firstinspires.ftc.teamcode.Valvoasilii.Auto;
 
+import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.api.Paths.path;
+
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+import static org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Intake.flower_up;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Vector;
 import com.pedropathing.math.Velocity;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
@@ -20,10 +27,10 @@ import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Turret;
 import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous(name = "Gates of Olympus (BLUE)")
+@Autonomous(name = "Gates of Olympus(Blue)")
 public class BlueTwoTip extends OpMode {
     private Follower follower;
-    PoseFactory poseFactory = PoseFactory.degrees().mirrorX(70.75).mirrorY(70.75);
+    private final PoseFactory poseFactory = PoseFactory.degrees().mirrorX(70.75).mirrorY(70.75);
     Shooter shooter;
     Intake intake;
     Sensors sensors;
@@ -35,9 +42,10 @@ public class BlueTwoTip extends OpMode {
     // Poses
     private final Pose startPose = poseFactory.of(38.5, 8, 180);
     private final Pose cornerIntakePose = poseFactory.of(8.28, 8, 180);
-    private final Pose preFlowerPose = poseFactory.of(42.39, 125 , 75);
+    private final Pose preFlowerPose = poseFactory.of(50, 127 , 75);
     private final Pose preFlowerSwitchPose = poseFactory.of(42.3864, 125, 180);
-    private final Pose intakeFlowerPose = poseFactory.of(46.59,130.8, 90);
+    private final Pose intakeFlowerPose = poseFactory.of(50,130.8, 90);
+    private final Pose parkPose = poseFactory.of(11.38,117.4, 90);
 
     // Path methods
     private Path goCornerIntake() {
@@ -45,12 +53,20 @@ public class BlueTwoTip extends OpMode {
     }
     private Path goPreFlower() {
         return Paths.line(cornerIntakePose, preFlowerPose).heading(Interpolator.piecewise()
-                        .until(0.1, Interpolator.constant(preFlowerSwitchPose))
-                        .until(1, Interpolator.tangent));
+                .until(0.1, Interpolator.constant(preFlowerSwitchPose))
+                .until(1, Interpolator.tangent));
     }
 
     private Path intakeFlower() {
         return Paths.line(preFlowerPose,intakeFlowerPose).constant(intakeFlowerPose.heading());
+    }
+
+    private Path goPark() {
+        return Paths.line(intakeFlowerPose,parkPose).constant(parkPose.heading());
+    }
+
+    private Path intakeSecondFlower() {
+        return Paths.line(preFlowerPose,preFlowerPose);
     }
 
 
@@ -62,8 +78,10 @@ public class BlueTwoTip extends OpMode {
     public void update() {
         switch (pathState) {
             case 0:
-                shooter.state = Shooter.State.Shoot;
-                if (pathTimer.seconds() > 3 || !Globals.first_ball){
+                if (pathTimer.seconds() > 1.5)
+                    shooter.state = Shooter.State.Shoot;
+
+                if (pathTimer.seconds() > 2.5){
                     follower.follow(goCornerIntake());
                     setPathState(1);
                 }
@@ -82,23 +100,25 @@ public class BlueTwoTip extends OpMode {
                 }
                 break;
             case 3:
+                if (follower.parametricCompletion() > 0.7)
+                    Globals.force_flower = true;
+
                 if (follower.parametricCompletion() > 0.995)
                     setPathState(4);
                 break;
             case 4:
-                if (pathTimer.seconds() > 1) {
+                if (pathTimer.seconds() > 1.3) {
                     shooter.state = Shooter.State.Shoot;
                     setPathState(5);
                 }
                 break;
             case 5:
-                shooter.state = Shooter.State.Idle;
-                intake.state = Intake.State.Intake;
+                if (pathTimer.seconds() > 1) {
+                    shooter.state = Shooter.State.Idle;
+                    intake.state = Intake.State.Intake;
+                }
 
-                if (follower.parametricCompletion() > 0.5)
-                    Globals.force_flower = true;
-
-                if (follower.parametricCompletion() > 0.995) {
+                if (pathTimer.seconds() > 2.5) {
                     follower.follow(intakeFlower());
                     setPathState(6);
                 }
@@ -106,20 +126,26 @@ public class BlueTwoTip extends OpMode {
             case 6:
                 if (pathTimer.seconds() > 3)
                     shooter.state = Shooter.State.Shoot;
-                if (pathTimer.seconds() > 4) {
-                    setPathState(5);
-                }
+
+                if (pathTimer.seconds() > 4)
+                    setPathState(7);
                 break;
             case 7:
                 shooter.state = Shooter.State.Idle;
                 intake.state = Intake.State.Intake;
+                follower.follow(goPark());
+                setPathState(8);
+                break;
+            case 8:
+                if (pathTimer.seconds() > 1)
+                    Globals.force_flower = false;
                 break;
         }
     }
 
     @Override
     public void init() {
-        Globals.alliance = Globals.Alliance.RED;
+        Globals.alliance = Globals.Alliance.BLUE;
         Globals.faze = Globals.Faze.Auto;
         Globals.sotmActive = false;
 

@@ -6,6 +6,7 @@ import static com.pedropathing.api.Paths.path;
 
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+import static org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Intake.flower_up;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -41,9 +42,10 @@ public class RedTwoTip extends OpMode {
     // Poses
     private final Pose startPose = poseFactory.of(38.5, 8, 180);
     private final Pose cornerIntakePose = poseFactory.of(8.28, 8, 180);
-    private final Pose preFlowerPose = poseFactory.of(42.39, 125 , 75);
+    private final Pose preFlowerPose = poseFactory.of(50, 127 , 75);
     private final Pose preFlowerSwitchPose = poseFactory.of(42.3864, 125, 180);
-    private final Pose intakeFlowerPose = poseFactory.of(46.59,130.8, 90);
+    private final Pose intakeFlowerPose = poseFactory.of(50,130.8, 90);
+    private final Pose parkPose = poseFactory.of(11.38,117.4, 90);
 
     // Path methods
     private Path goCornerIntake() {
@@ -59,6 +61,14 @@ public class RedTwoTip extends OpMode {
         return Paths.line(preFlowerPose,intakeFlowerPose).constant(intakeFlowerPose.heading());
     }
 
+    private Path goPark() {
+        return Paths.line(intakeFlowerPose,parkPose).constant(parkPose.heading());
+    }
+
+    private Path intakeSecondFlower() {
+        return Paths.line(preFlowerPose,preFlowerPose);
+    }
+
 
     public void setPathState(int pState) {
         pathState = pState;
@@ -68,8 +78,10 @@ public class RedTwoTip extends OpMode {
     public void update() {
         switch (pathState) {
             case 0:
-                shooter.state = Shooter.State.Shoot;
-                if (pathTimer.seconds() > 3 || !Globals.first_ball){
+                if (pathTimer.seconds() > 1.5)
+                    shooter.state = Shooter.State.Shoot;
+
+                if (pathTimer.seconds() > 2.5){
                     follower.follow(goCornerIntake());
                     setPathState(1);
                 }
@@ -88,23 +100,25 @@ public class RedTwoTip extends OpMode {
                 }
                 break;
             case 3:
+                if (follower.parametricCompletion() > 0.7)
+                    Globals.force_flower = true;
+
                 if (follower.parametricCompletion() > 0.995)
                     setPathState(4);
                 break;
             case 4:
-                if (pathTimer.seconds() > 1) {
+                if (pathTimer.seconds() > 1.3) {
                     shooter.state = Shooter.State.Shoot;
                     setPathState(5);
                 }
                 break;
             case 5:
-                shooter.state = Shooter.State.Idle;
-                intake.state = Intake.State.Intake;
+                if (pathTimer.seconds() > 1) {
+                    shooter.state = Shooter.State.Idle;
+                    intake.state = Intake.State.Intake;
+                }
 
-                if (follower.parametricCompletion() > 0.5)
-                    Globals.force_flower = true;
-
-                if (follower.parametricCompletion() > 0.995) {
+                if (pathTimer.seconds() > 2.5) {
                     follower.follow(intakeFlower());
                     setPathState(6);
                 }
@@ -112,13 +126,19 @@ public class RedTwoTip extends OpMode {
             case 6:
                 if (pathTimer.seconds() > 3)
                     shooter.state = Shooter.State.Shoot;
-                if (pathTimer.seconds() > 4) {
-                    setPathState(5);
-                }
+
+                if (pathTimer.seconds() > 4)
+                    setPathState(7);
                 break;
             case 7:
                 shooter.state = Shooter.State.Idle;
                 intake.state = Intake.State.Intake;
+                follower.follow(goPark());
+                setPathState(8);
+                break;
+            case 8:
+                if (pathTimer.seconds() > 1)
+                    Globals.force_flower = false;
                 break;
         }
     }

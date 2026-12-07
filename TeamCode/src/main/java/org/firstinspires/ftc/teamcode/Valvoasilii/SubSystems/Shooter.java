@@ -189,7 +189,6 @@ public class Shooter {
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
 
         state = State.Idle;
-        sensors.resetTransfer();
     }
 
 }

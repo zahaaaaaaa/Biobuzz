@@ -4,13 +4,13 @@ import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Vector;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Intake;
 import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Sensors;
 import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Shooter;
@@ -19,7 +19,6 @@ import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.List;
-import java.util.Locale;
 
 @TeleOp(name = "TeleOp Red")
 public class TeleOpRed extends LinearOpMode {
@@ -31,12 +30,66 @@ public class TeleOpRed extends LinearOpMode {
     ElapsedTime timer = new ElapsedTime();
     ElapsedTime loops = new ElapsedTime();
     Pose startingPose = new Pose(37.4, 71, Math.toRadians(0));
-//    Pose[] resetPose = {
-//            new Pose(7.25, 6.12, Math.toRadians(0)),
-//            new Pose(0,0,Math.toRadians(0)),
-//            new Pose(0,0,Math.toRadians(0)),
-//            new Pose(0,0,Math.toRadians(0))
-//    };
+    public void updateTelemetry(Pose pose,Pose selectedGoal, Velocity velo) {
+        telemetry.addLine(" -- sensors voltage -- ");
+
+        telemetry.addData("first senspr v: ", sensors.first_sensor.getVoltage());
+        telemetry.addData("second sensor v: ", sensors.second_sensor.getVoltage());
+        telemetry.addData("third sensor v: ", sensors.third_sensor.getVoltage());
+        telemetry.addData("fourth sensor v: ", sensors.fourth_sensor.getVoltage());
+        telemetry.addData("stopper v: ", sensors.readStopperAnalog());
+        telemetry.addData("stopper open: ", sensors.stopperOpen());
+
+        telemetry.addLine(" -- robot pose -- ");
+
+        telemetry.addData("x", pose.x());
+        telemetry.addData("y", pose.y());
+        telemetry.addData("heading", Math.toDegrees(pose.heading()));
+        telemetry.addData("distance from goal", Globals.distanceFromGoal);
+        telemetry.addData("virtual distance", Globals.virtualDistanceFromGoal);
+        telemetry.addData("vel x", velo.vx);
+        telemetry.addData("vel y", velo.vy);
+        telemetry.addData("vel heading", velo.omega);
+        telemetry.addData("time of flight", Globals.getTimeOfFlight(Globals.distanceFromGoal));
+
+        telemetry.addData("ghostx", Globals.ghostX);
+        telemetry.addData("ghosty", Globals.ghostY);
+
+        telemetry.addData("pred robot x" , Globals.predRobotX);
+        telemetry.addData("pred robot y", Globals.predRobotY);
+
+        telemetry.addLine(" -- shooter values -- ");
+
+        telemetry.addData("vel" , Globals.Shooter.velocity);
+        telemetry.addData("error, ", Globals.Shooter.error);
+
+        telemetry.addLine(" -- looking at goal -- ");
+
+        telemetry.addData("looking at x: ", selectedGoal.x());
+        telemetry.addData("looking at y: ", selectedGoal.y());
+        telemetry.addData("looking at: ", Globals.lookingAt);
+        telemetry.addData("target angle: ", Turret.target_angle);
+        telemetry.addData("relativ angle: ", Turret.relative_angle);
+
+        telemetry.addLine(" -- offsets -- ");
+
+        telemetry.addData("offset turret deg: ", Globals.offset_turret);
+        telemetry.addData("offset shooter vel: ", Globals.offset_shooter);
+
+        telemetry.addLine(" -- balls in robot -- ");
+
+        telemetry.addData("first ball", Globals.first_ball);
+        telemetry.addData("second ball", Globals.second_ball);
+        telemetry.addData("third ball", Globals.third_ball);
+        telemetry.addData("fourth ball", Globals.fourth_ball);
+
+        telemetry.addLine(" -- loop time -- ");
+
+        telemetry.addData("miliseconds: ", loops.milliseconds());
+
+        telemetry.update();
+        loops.reset();
+    }
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -49,11 +102,12 @@ public class TeleOpRed extends LinearOpMode {
         Globals.alliance = Globals.Alliance.RED;
         Globals.faze = Globals.Faze.TeleOp;
         Globals.sotmActive = false;
+        Globals.force_flower = false;
 
         shooter.state = Shooter.State.Idle;
         turret.state = Turret.State.Normal;
 
-        follower.setPose(new Pose(follower.pose().x(), follower.pose().y(),follower.pose().heading()));
+        follower.setPose(new Pose(Globals.autonomusEndPose.x(),Globals.autonomusEndPose.y(),Globals.autonomusEndPose.heading()));
         follower.update();
 
         telemetry.setMsTransmissionInterval(15);
@@ -138,12 +192,12 @@ public class TeleOpRed extends LinearOpMode {
                 Globals.offset_turret = 0.0;
             }
 
-            if (gamepad1.left_bumper && timer.milliseconds() >= 250) {
+            if (gamepad1.left_bumper && timer.milliseconds() > 250) {
                 Globals.force_flower = !Globals.force_flower;
                 timer.reset();
             }
 
-            if (gamepad2.triangle && timer.milliseconds() >= 250) {
+            if (gamepad2.triangle && timer.milliseconds() > 250) {
                 if (turret.state == Turret.State.Normal)
                     turret.state = Turret.State.FailSafe;
                 else
@@ -160,64 +214,7 @@ public class TeleOpRed extends LinearOpMode {
 
             Pose selectedGoal = Globals.getSelectedGoal(Globals.alliance,new Pose(pose.x(), pose.y()));
 
-            telemetry.addLine(" -- sensors voltage -- ");
-
-            telemetry.addData("first senspr v: ", sensors.first_sensor.getVoltage());
-            telemetry.addData("second sensor v: ", sensors.second_sensor.getVoltage());
-            telemetry.addData("third sensor v: ", sensors.third_sensor.getVoltage());
-            telemetry.addData("fourth sensor v: ", sensors.fourth_sensor.getVoltage());
-            telemetry.addData("stopper v: ", sensors.readStopperAnalog());
-            telemetry.addData("stopper open: ", sensors.stopperOpen());
-
-            telemetry.addLine(" -- robot pose -- ");
-
-            telemetry.addData("x", pose.x());
-            telemetry.addData("y", pose.y());
-            telemetry.addData("heading", Math.toDegrees(pose.heading()));
-            telemetry.addData("distance from goal", Globals.distanceFromGoal);
-            telemetry.addData("virtual distance", Globals.virtualDistanceFromGoal);
-            telemetry.addData("vel x", velo.vx);
-            telemetry.addData("vel y", velo.vy);
-            telemetry.addData("vel heading", velo.omega);
-            telemetry.addData("time of flight", Globals.getTimeOfFlight(Globals.distanceFromGoal));
-
-            telemetry.addData("ghostx", Globals.ghostX);
-            telemetry.addData("ghosty", Globals.ghostY);
-
-            telemetry.addData("pred robot x" , Globals.predRobotX);
-            telemetry.addData("pred robot y", Globals.predRobotY);
-
-            telemetry.addLine(" -- shooter values -- ");
-
-            telemetry.addData("vel" , Globals.Shooter.velocity);
-            telemetry.addData("error, ", Globals.Shooter.error);
-
-            telemetry.addLine(" -- looking at goal -- ");
-
-            telemetry.addData("looking at x: ", selectedGoal.x());
-            telemetry.addData("looking at y: ", selectedGoal.y());
-            telemetry.addData("looking at: ", Globals.lookingAt);
-            telemetry.addData("target angle: ", Turret.target_angle);
-            telemetry.addData("relativ angle: ", Turret.relative_angle);
-
-            telemetry.addLine(" -- offsets -- ");
-
-            telemetry.addData("offset turret deg: ", Globals.offset_turret);
-            telemetry.addData("offset shooter vel: ", Globals.offset_shooter);
-
-            telemetry.addLine(" -- balls in robot -- ");
-
-            telemetry.addData("first ball", Globals.first_ball);
-            telemetry.addData("second ball", Globals.second_ball);
-            telemetry.addData("third ball", Globals.third_ball);
-            telemetry.addData("fourth ball", Globals.fourth_ball);
-
-            telemetry.addLine(" -- loop time -- ");
-
-            telemetry.addData("miliseconds: ", loops.milliseconds());
-
-            telemetry.update();
-            loops.reset();
+            updateTelemetry(pose,selectedGoal, velo);
         }
     }
 }

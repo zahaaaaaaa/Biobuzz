@@ -28,18 +28,21 @@ public class Shooter {
     Sensors sensors;
     public static double kP = 0.006, kV = 0.00037, kS = 0.042;
     public static double targetVel , error, pow;
+    public static double test = 20;
     public static double stopperOpen = 0.4 , stopperClose = 0.25;
     public double shooterWorldX , shooterWorldY;
     public static boolean start = false;
     double xGoal, yGoal;
     VoltageSensor voltageSensorShooter;
+    public static double sotmGain = 1.0;
+    public static int SOTM_ITERATIONS = 3;
     public enum State {
         Shoot,
         Idle,
     }
     public State state;
 
-    public void update(double x, double y, double vx, double vy, double heading) {
+    public void update(double x, double y, double vx, double vy, double vh, double heading) {
 
         shooterWorldX = x + (Globals.shooterOffset * Math.cos(heading));
         shooterWorldY = y + (Globals.shooterOffset * Math.sin(heading));
@@ -50,26 +53,36 @@ public class Shooter {
 
         // CALCULE SOTM ----------------------------------------------------
 
-        if(Globals.sotmActive) {
-            double cleanVx = (Math.abs(vx) < Globals.deadBandShooter) ? 0 : vx;
-            double cleanVy = (Math.abs(vy) < Globals.deadBandShooter) ? 0 : vy;
+        if (Globals.sotmActive) {
+            double cleanVx = (Math.abs(vx) < Globals.deadBandShooter) ? 0.0 : vx;
+            double cleanVy = (Math.abs(vy) < Globals.deadBandShooter) ? 0.0 : vy;
+            double cleanVh = (Math.abs(vh) < Globals.deadBandShooter) ? 0.0 : vh;
 
-            double staticDistance = Math.hypot(xGoal - shooterWorldX, yGoal - shooterWorldY);
+            double rotationalVx = -cleanVh * Globals.shooterOffset * Math.sin(heading);
+            double rotationalVy = cleanVh * Globals.shooterOffset * Math.cos(heading);
 
-            double timeToGoal = Globals.getTimeOfFlight(staticDistance);
+            double shooterVx = cleanVx + rotationalVx;
+            double shooterVy = cleanVy + rotationalVy;
 
-            double predRobotX = shooterWorldX + (cleanVx * timeToGoal);
-            double predRobotY = shooterWorldY + (cleanVy * timeToGoal);
+            double dist = Math.hypot(xGoal - shooterWorldX, yGoal - shooterWorldY);
+            double predRobotX = shooterWorldX;
+            double predRobotY = shooterWorldY;
+
+            for (int i = 0; i < SOTM_ITERATIONS; i++) {
+                double timeToGoal = Globals.getTimeOfFlight(dist) * sotmGain;
+                predRobotX = shooterWorldX + (shooterVx * timeToGoal);
+                predRobotY = shooterWorldY + (shooterVy * timeToGoal);
+                dist = Math.hypot(xGoal - predRobotX, yGoal - predRobotY);
+            }
 
             Globals.predRobotX = predRobotX;
             Globals.predRobotY = predRobotY;
+            Globals.virtualDistanceFromGoal = dist;
 
-            Globals.virtualDistanceFromGoal = Math.hypot(xGoal - predRobotX, yGoal - predRobotY);
-//            targetVel = calculateShooterRPM(Globals.virtualDistanceFromGoal);
-
+            targetVel = calculateShooterRPM(Globals.virtualDistanceFromGoal) - 20;
         } else {
-            Globals.distanceFromGoal = Math.hypot(xGoal - shooterWorldX,  yGoal - shooterWorldY);
-            targetVel = calculateShooterRPM(Globals.distanceFromGoal);
+            Globals.distanceFromGoal = Math.hypot(xGoal - shooterWorldX, yGoal - shooterWorldY);
+            targetVel = calculateShooterRPM(Globals.distanceFromGoal) - test;
         }
 
         double vel = velocity();
@@ -158,17 +171,17 @@ public class Shooter {
         return shooter1.getVelocity();
     }
     public Shooter(HardwareMap map) {
-        shooter1 = new CachingDcMotorEx(map.get(DcMotorEx.class, Globals.motor_shooter1));
-        shooter2 = new CachingDcMotorEx(map.get(DcMotorEx.class, Globals.motor_shooter2));
-        stopper = new CachingServo(map.get(Servo.class, Globals.servo_stopper));
+        shooter1 = new CachingDcMotorEx (map.get(DcMotorEx.class, Globals.motor_shooter1));
+        shooter2 = new CachingDcMotorEx (map.get(DcMotorEx.class, Globals.motor_shooter2));
+        stopper = new CachingServo      (map.get(Servo.class, Globals.servo_stopper));
 
-        shooter1.setDirection(DcMotorSimple.Direction.REVERSE);
-        shooter1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        shooter1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        shooter1.setDirection           (DcMotorSimple.Direction.REVERSE);
+        shooter1.setZeroPowerBehavior   (DcMotor.ZeroPowerBehavior.FLOAT);
+        shooter1.setMode                (DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        shooter2.setDirection(DcMotorSimple.Direction.FORWARD);
-        shooter2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        shooter2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        shooter2.setDirection           (DcMotorSimple.Direction.FORWARD);
+        shooter2.setZeroPowerBehavior   (DcMotor.ZeroPowerBehavior.FLOAT);
+        shooter2.setMode                (DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         sensors = new Sensors(map);
         voltageSensorShooter = map.voltageSensor.iterator().next();

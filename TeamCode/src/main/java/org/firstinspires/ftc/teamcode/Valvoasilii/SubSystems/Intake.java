@@ -27,7 +27,7 @@ public class Intake {
     Sensors sensors;
     CachingDcMotorEx transfer, intake;
     public CachingServo flower, dropdown;
-    private static double flower_up = 0.8, flower_down = 0.1;
+    private static double flower_up = 0.94, flower_down = 0.225;
     private static double dropdown_up = 0.68, dropdown_down = 0.775;
     private static double transfer_pow = 0.9, intake_pow = 1.0;
 
@@ -93,22 +93,20 @@ public class Intake {
         return intake.getPower() != 0;
     }
     public Intake(HardwareMap hardwareMap) {
-        intake   = new CachingDcMotorEx(hardwareMap.get(DcMotorEx.class, Globals.motor_intake));
-        transfer = new CachingDcMotorEx(hardwareMap.get(DcMotorEx.class, Globals.motor_transfer));
-        flower   = new CachingServo(hardwareMap.get(Servo.class, Globals.servo_flower));
-        dropdown = new CachingServo(hardwareMap.get(Servo.class, Globals.servo_dropdown));
+        intake   = new CachingDcMotorEx  (hardwareMap.get(DcMotorEx.class, Globals.motor_intake));
+        transfer = new CachingDcMotorEx  (hardwareMap.get(DcMotorEx.class, Globals.motor_transfer));
+        flower   = new CachingServo      (hardwareMap.get(Servo.class, Globals.servo_flower));
+        dropdown = new CachingServo      (hardwareMap.get(Servo.class, Globals.servo_dropdown));
 
         sensors = new Sensors(hardwareMap);
 
-        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
+        transfer.setDirection            (DcMotorSimple.Direction.REVERSE);
 
-        transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        transfer.setZeroPowerBehavior    (DcMotor.ZeroPowerBehavior.FLOAT);
+        intake.setZeroPowerBehavior      (DcMotor.ZeroPowerBehavior.FLOAT);
 
-        intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
-//        flower.scaleRange(flower_down, flower_up); // .1 și .8
+        intake.setMode                   (DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        transfer.setMode                 (DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         state = State.Intake;
         sensors.resetTransfer();
@@ -118,6 +116,5 @@ public class Intake {
         voltageSensorIntake = hardwareMap.voltageSensor.iterator().next();
 
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-
     }
 }

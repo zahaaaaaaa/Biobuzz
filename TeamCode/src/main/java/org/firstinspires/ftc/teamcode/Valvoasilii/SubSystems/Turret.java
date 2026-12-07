@@ -26,8 +26,8 @@ public class Turret {
     public static double xGoal, yGoal;
 
     // --- TUNING VARIABLES ---
-    public static double sotmGain = 0.85;      // Scales SOTM lead (lower if it leads too far ahead)
-
+    public static double sotmGain = 1.0;      // Scales SOTM lead (lower if it leads too far ahead)
+    public static int SOTM_ITERATIONS = 3;
     public enum State {
         FailSafe,
         Normal
@@ -50,43 +50,28 @@ public class Turret {
 
         // SOTM BIAS ----------------------------------------------------
 
-//        if (Globals.sotmActive) {
-//            double deadzone = Globals.deadBandTurret;
-//
-//            double cleanVx = (Math.abs(vx) < deadzone) ? 0 : vx;
-//            double cleanVy = (Math.abs(vy) < deadzone) ? 0 : vy;
-//
-//            // Low-pass filter on velocity to stop jittery lead spikes
-//            double timeToGoal = Globals.getTimeOfFlight(Globals.virtualDistanceFromGoal) * sotmGain;
-//
-//            double ghostX = xGoal - (cleanVx * timeToGoal);
-//            double ghostY = yGoal - (cleanVy * timeToGoal);
-//
-//            Globals.ghostX = ghostX;
-//            Globals.ghotY = ghostY;
-//
-//            target_angle = Math.atan2(ghostY - shooterWorldY, ghostX - shooterWorldX) + Math.PI;
-//        } else {
-//            target_angle = Math.atan2(yGoal - shooterWorldY, xGoal - shooterWorldX) + Math.PI;
-//        }
-
         if (Globals.sotmActive) {
-            double deadzone = Globals.deadBandTurret;
+            double cleanVx = (Math.abs(vx) < Globals.deadBandTurret) ? 0.0 : vx;
+            double cleanVy = (Math.abs(vy) < Globals.deadBandTurret) ? 0.0 : vy;
+            double cleanVh = (Math.abs(vh) < Globals.deadBandTurret) ? 0.0 : vh;
 
-            double cleanVx = Math.abs(vx) < deadzone ? 0.0 : vx;
-            double cleanVy = Math.abs(vy) < deadzone ? 0.0 : vy;
-
-            // Viteza shooterului produsă de rotația robotului în jurul centrului său
-            double rotationalVx = -vh * Globals.shooterOffset * Math.sin(heading);
-            double rotationalVy = vh * Globals.shooterOffset * Math.cos(heading);
+            double rotationalVx = -cleanVh * Globals.shooterOffset * Math.sin(heading);
+            double rotationalVy = cleanVh * Globals.shooterOffset * Math.cos(heading);
 
             double shooterVx = cleanVx + rotationalVx;
             double shooterVy = cleanVy + rotationalVy;
 
-            double timeToGoal = Globals.getTimeOfFlight(Globals.virtualDistanceFromGoal) * sotmGain;
+            double dist = Math.hypot(xGoal - shooterWorldX, yGoal - shooterWorldY);
+            double timeToGoal;
+            double ghostX = xGoal;
+            double ghostY = yGoal;
 
-            double ghostX = xGoal - shooterVx * timeToGoal;
-            double ghostY = yGoal - shooterVy * timeToGoal;
+            for (int i = 0; i < SOTM_ITERATIONS; i++) {
+                timeToGoal = Globals.getTimeOfFlight(dist) * sotmGain;
+                ghostX = xGoal - shooterVx * timeToGoal;
+                ghostY = yGoal - shooterVy * timeToGoal;
+                dist = Math.hypot(ghostX - shooterWorldX, ghostY - shooterWorldY);
+            }
 
             Globals.ghostX = ghostX;
             Globals.ghostY = ghostY;
@@ -116,11 +101,11 @@ public class Turret {
     }
 
     public Turret(HardwareMap map) {
-        servoLeft   = new CachingServo(map.get(Servo.class, Globals.servo_left));
-        servoRight  = new CachingServo(map.get(Servo.class, Globals.servo_right));
-        servoCenter = new CachingServo(map.get(Servo.class, Globals.servo_center));
+        servoLeft   = new CachingServo (map.get(Servo.class, Globals.servo_left));
+        servoRight  = new CachingServo (map.get(Servo.class, Globals.servo_right));
+        servoCenter = new CachingServo (map.get(Servo.class, Globals.servo_center));
 
-        servoCenter.setDirection(Servo.Direction.REVERSE);
+        servoCenter.setDirection       (Servo.Direction.REVERSE);
 
         sensors     = new Sensors(map);
         telemetryM  = PanelsTelemetry.INSTANCE.getTelemetry();

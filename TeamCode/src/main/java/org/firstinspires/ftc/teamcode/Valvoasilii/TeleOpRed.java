@@ -154,8 +154,8 @@ public class TeleOpRed extends LinearOpMode {
 
             Pose pose = follower.pose();
             Velocity velo = follower.velocity();
-            shooter.update(pose.x(), pose.y(), velo.vx, velo.vy, pose.heading());
-            turret.update(pose.x(), pose.y(), velo.vx, velo.vy, velo.omega , pose.heading());
+            shooter.update(pose.x(), pose.y(), velo.vx, velo.vy, velo.omega, pose.heading());
+            turret.update(pose.x(), pose.y(), velo.vx, velo.vy, velo.omega, pose.heading());
             intake.update(gamepad1);
 
             Pose selectedGoal = Globals.getSelectedGoal(Globals.alliance,new Pose(pose.x(), pose.y()));

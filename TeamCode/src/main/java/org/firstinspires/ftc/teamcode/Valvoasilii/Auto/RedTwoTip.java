@@ -26,7 +26,7 @@ import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Turret;
 import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous
+@Autonomous(name = "Bate PLA in voi cum bate inima n noi (RED)")
 public class RedTwoTip extends OpMode {
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
@@ -69,7 +69,7 @@ public class RedTwoTip extends OpMode {
         switch (pathState) {
             case 0:
                 shooter.state = Shooter.State.Shoot;
-                if (pathTimer.milliseconds() > 500){
+                if (pathTimer.seconds() > 3 || !Globals.first_ball){
                     follower.follow(goCornerIntake());
                     setPathState(1);
                 }
@@ -88,22 +88,35 @@ public class RedTwoTip extends OpMode {
                 }
                 break;
             case 3:
-                if (follower.parametricCompletion() > 0.8)
-                    Globals.force_flower = true;
-
-                if (follower.parametricCompletion() > 0.995) {
-                    follower.follow(intakeFlower());
+                if (follower.parametricCompletion() > 0.995)
                     setPathState(4);
-                }
-
                 break;
             case 4:
-                shooter.state = Shooter.State.Shoot;
-                if (pathTimer.seconds() > 3) {
+                if (pathTimer.seconds() > 1) {
+                    shooter.state = Shooter.State.Shoot;
                     setPathState(5);
                 }
                 break;
             case 5:
+                shooter.state = Shooter.State.Idle;
+                intake.state = Intake.State.Intake;
+
+                if (follower.parametricCompletion() > 0.5)
+                    Globals.force_flower = true;
+
+                if (follower.parametricCompletion() > 0.995) {
+                    follower.follow(intakeFlower());
+                    setPathState(6);
+                }
+                break;
+            case 6:
+                if (pathTimer.seconds() > 3)
+                    shooter.state = Shooter.State.Shoot;
+                if (pathTimer.seconds() > 4) {
+                    setPathState(5);
+                }
+                break;
+            case 7:
                 shooter.state = Shooter.State.Idle;
                 intake.state = Intake.State.Intake;
                 break;
@@ -146,7 +159,7 @@ public class RedTwoTip extends OpMode {
         Pose pose = follower.pose();
         Velocity velo = follower.velocity();
 
-        shooter.update(pose.x(), pose.y(), velo.vx, velo.vy, pose.heading());
+        shooter.update(pose.x(), pose.y(), velo.vx, velo.vy, velo.omega, pose.heading());
         turret.update(pose.x(), pose.y(), velo.vx, velo.vy, velo.omega , pose.heading());
         intake.update(gamepad1);
 

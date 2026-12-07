@@ -122,12 +122,9 @@ public class Shooter {
         // APLICARE PUTERE ----------------------------------------------------
 
         if (start) {
-//            double voltageScaling = Globals.nominalVoltage / voltageSensorShooter.getVoltage();
-
             double feedForward = (kV * targetVel) + kS;
             double proportional = kP * (error);
 
-//            pow = (feedForward + proportional) * voltageScaling;
             pow = (feedForward + proportional);
 
             pow = Math.max(-1.0, Math.min(1.0, pow));

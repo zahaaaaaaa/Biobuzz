@@ -1,22 +1,18 @@
-package org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems;
+package org.firstinspires.ftc.teamcode.Durbala.SubSystems;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 
-import com.pedropathing.controllers.Controller;
-import com.pedropathing.controllers.PIDController;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoImpl;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
+import org.firstinspires.ftc.teamcode.Durbala.Utils.Globals;
 
 import dev.frozenmilk.dairy.cachinghardware.CachingDcMotorEx;
 import dev.frozenmilk.dairy.cachinghardware.CachingServo;
@@ -25,10 +21,10 @@ import dev.frozenmilk.dairy.cachinghardware.CachingServo;
 public class Intake {
     final TelemetryManager telemetryM;
     Sensors sensors;
-    CachingDcMotorEx transfer, intake;
+    public CachingDcMotorEx transfer, intake;
     public CachingServo flower, dropdown;
-    public static double flower_up = 0.76, flower_down = 0.0;
-    public static double dropdown_up = 0.68, dropdown_down = 0.775;
+    public static double flower_up = 0.0, flower_down = 0.62;
+    public static double dropdown_up = 0.68, dropdown_down = 0.785;
     public static double transfer_pow = 0.9, intake_pow = 1.0;
 
     VoltageSensor voltageSensorIntake;
@@ -101,6 +97,7 @@ public class Intake {
         sensors = new Sensors(hardwareMap);
 
         transfer.setDirection            (DcMotorSimple.Direction.REVERSE);
+//        flower.setDirection              (Servo.Direction.REVERSE);
 
         transfer.setZeroPowerBehavior    (DcMotor.ZeroPowerBehavior.FLOAT);
         intake.setZeroPowerBehavior      (DcMotor.ZeroPowerBehavior.FLOAT);

@@ -1,21 +1,21 @@
-package org.firstinspires.ftc.teamcode.Valvoasilii;
+package org.firstinspires.ftc.teamcode.Durbala;
 
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
-import com.pedropathing.math.Vector;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Intake;
-import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Sensors;
-import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Shooter;
-import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Turret;
-import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Intake;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Sensors;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Shooter;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Turret;
+import org.firstinspires.ftc.teamcode.Durbala.Utils.Globals;
+//import org.firstinspires.ftc.teamcode.Durbala.Utils.LoopTimer;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.List;
@@ -28,7 +28,7 @@ public class TeleOpRed extends LinearOpMode {
     Intake intake;
     Sensors sensors;
     ElapsedTime timer = new ElapsedTime();
-    ElapsedTime loops = new ElapsedTime();
+//    LoopTimer loopTimer = new LoopTimer();
     Pose startingPose = new Pose(37.4, 71, Math.toRadians(0));
     public void updateTelemetry(Pose pose,Pose selectedGoal, Velocity velo) {
         telemetry.addLine(" -- sensors voltage -- ");
@@ -83,12 +83,9 @@ public class TeleOpRed extends LinearOpMode {
         telemetry.addData("third ball", Globals.third_ball);
         telemetry.addData("fourth ball", Globals.fourth_ball);
 
-        telemetry.addLine(" -- loop time -- ");
-
-        telemetry.addData("miliseconds: ", loops.milliseconds());
+//        loopTimer.addTelemetry(telemetry);
 
         telemetry.update();
-        loops.reset();
     }
 
     @Override
@@ -115,7 +112,6 @@ public class TeleOpRed extends LinearOpMode {
         telemetry.update();
 
         timer.startTime();
-        loops.startTime();
 
         waitForStart();
 
@@ -123,6 +119,8 @@ public class TeleOpRed extends LinearOpMode {
         for (LynxModule hub : allHubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
         while (opModeIsActive()) {
+//            loopTimer.update();
+
             for (LynxModule hub : allHubs) hub.clearBulkCache();
 
             follower.update();

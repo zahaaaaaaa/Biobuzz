@@ -1,35 +1,35 @@
-package org.firstinspires.ftc.teamcode.Valvoasilii.Auto;
+package org.firstinspires.ftc.teamcode.Durbala.Auto;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.api.Paths.path;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-import static org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Intake.flower_up;
-
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.pedropathing.math.Vector;
 import com.pedropathing.math.Velocity;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.pedropathing.utils.Timer;
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
-import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Intake;
-import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Sensors;
-import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Shooter;
-import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Turret;
-import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Intake;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Sensors;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Shooter;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Turret;
+import org.firstinspires.ftc.teamcode.Durbala.Utils.Globals;
+//import org.firstinspires.ftc.teamcode.Durbala.Utils.LoopTimer;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous(name = "Bate PLA in voi cum bate inima n noi (RED)")
+import java.util.List;
+
+@Autonomous(name = "Book of Ra (RED)")
 public class RedTwoTip extends OpMode {
     private Follower follower;
+    private List<LynxModule> allHubs;
     private final PoseFactory poseFactory = PoseFactory.degrees();
     Shooter shooter;
     Intake intake;
@@ -38,13 +38,14 @@ public class RedTwoTip extends OpMode {
 
     public static int pathState = 0;
     private Timer pathTimer;
+//    private final LoopTimer loopTimer = new LoopTimer();
 
     // Poses
     private final Pose startPose = poseFactory.of(38.5, 8, 180);
     private final Pose cornerIntakePose = poseFactory.of(8.28, 8, 180);
-    private final Pose preFlowerPose = poseFactory.of(50, 127 , 75);
+    private final Pose preFlowerPose = poseFactory.of(48, 125 , 75);
     private final Pose preFlowerSwitchPose = poseFactory.of(42.3864, 125, 180);
-    private final Pose intakeFlowerPose = poseFactory.of(50,130.8, 90);
+    private final Pose intakeFlowerPose = poseFactory.of(48,128.5, 90);
     private final Pose parkPose = poseFactory.of(11.38,117.4, 90);
 
     // Path methods
@@ -53,8 +54,9 @@ public class RedTwoTip extends OpMode {
     }
     private Path goPreFlower() {
         return Paths.line(cornerIntakePose, preFlowerPose).heading(Interpolator.piecewise()
-                        .until(0.1, Interpolator.constant(preFlowerSwitchPose))
-                        .until(1, Interpolator.tangent));
+                .until(0.1, Interpolator.constant(preFlowerSwitchPose))
+                .until(0.9, Interpolator.tangent)
+                .until(1, Interpolator.constant(intakeFlowerPose.heading())));
     }
 
     private Path intakeFlower() {
@@ -63,10 +65,6 @@ public class RedTwoTip extends OpMode {
 
     private Path goPark() {
         return Paths.line(intakeFlowerPose,parkPose).constant(parkPose.heading());
-    }
-
-    private Path intakeSecondFlower() {
-        return Paths.line(preFlowerPose,preFlowerPose);
     }
 
 
@@ -78,6 +76,7 @@ public class RedTwoTip extends OpMode {
     public void update() {
         switch (pathState) {
             case 0:
+                Globals.force_flower = false;
                 if (pathTimer.seconds() > 1.5)
                     shooter.state = Shooter.State.Shoot;
 
@@ -148,6 +147,13 @@ public class RedTwoTip extends OpMode {
         Globals.alliance = Globals.Alliance.RED;
         Globals.faze = Globals.Faze.Auto;
         Globals.sotmActive = false;
+        Globals.force_flower = false;
+//        Globals.offset_shooter -= 20;
+
+        allHubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : allHubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        for (LynxModule hub : allHubs) hub.clearBulkCache();
+
 
         pathTimer = new Timer();
 
@@ -172,10 +178,16 @@ public class RedTwoTip extends OpMode {
     @Override
     public void stop() {
         Globals.autonomusEndPose = new Pose(follower.pose().x(), follower.pose().y(), follower.pose().heading());
+        Globals.offset_shooter = 0;
+        Globals.offset_turret = 0;
     }
 
     @Override
     public void loop() {
+//        loopTimer.update();
+
+        for (LynxModule hub : allHubs) hub.clearBulkCache();
+
         Pose pose = follower.pose();
         Velocity velo = follower.velocity();
 
@@ -192,6 +204,10 @@ public class RedTwoTip extends OpMode {
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("Follower Mode", follower.mode());
+        telemetry.addData("shooter target vel,", Shooter.targetVel);
+        telemetry.addData("shooter error vel,", Shooter.error);
+        telemetry.addData("shooter target vel,", Globals.Shooter.velocity);
+//        loopTimer.addTelemetry(telemetry);
         telemetry.update();
     }
 }

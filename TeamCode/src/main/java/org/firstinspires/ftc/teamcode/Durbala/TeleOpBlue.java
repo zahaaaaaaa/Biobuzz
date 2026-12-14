@@ -1,34 +1,40 @@
-package org.firstinspires.ftc.teamcode.Valvoasilii;
+package org.firstinspires.ftc.teamcode.Durbala;
+
+import static org.firstinspires.ftc.teamcode.pedroPathing.Constants.drivetrainConfig;
 
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
-import com.pedropathing.math.Vector;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Intake;
-import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Sensors;
-import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Shooter;
-import org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems.Turret;
-import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Intake;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Sensors;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Shooter;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Turret;
+import org.firstinspires.ftc.teamcode.Durbala.Utils.Globals;
+import org.firstinspires.ftc.teamcode.Durbala.Utils.LoopTimer;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.List;
 
 @TeleOp(name = "TeleOp Blue")
 public class TeleOpBlue extends LinearOpMode {
+    DcMotorEx fl,fr,br,bl;
     Shooter shooter;
     Follower follower;
     Turret turret;
     Intake intake;
     Sensors sensors;
     ElapsedTime timer = new ElapsedTime();
-    ElapsedTime loops = new ElapsedTime();
+    LoopTimer loopTimer = new LoopTimer();
     Pose startingPose = new Pose(105.3, 71, Math.toRadians(180));
 
     public void updateTelemetry(Pose pose,Pose selectedGoal, Velocity velo) {
@@ -84,12 +90,21 @@ public class TeleOpBlue extends LinearOpMode {
         telemetry.addData("third ball", Globals.third_ball);
         telemetry.addData("fourth ball", Globals.fourth_ball);
 
-        telemetry.addLine(" -- loop time -- ");
+        telemetry.addLine("Motors AMP'S");
 
-        telemetry.addData("miliseconds: ", loops.milliseconds());
+        telemetry.addData("dt fl:", fl.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("dt fr:", fr.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("dt bl:", bl.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("dt br:", br.getCurrent(CurrentUnit.AMPS));
+
+        telemetry.addData("shooter 1:", shooter.shooter1.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("shooter 2:", shooter.shooter2.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("transfer:", intake.transfer.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("intake:", intake.intake.getCurrent(CurrentUnit.AMPS));
+
+        loopTimer.addTelemetry(telemetry);
 
         telemetry.update();
-        loops.reset();
     }
 
     @Override
@@ -99,6 +114,11 @@ public class TeleOpBlue extends LinearOpMode {
         turret = new Turret(hardwareMap);
         intake = new Intake(hardwareMap);
         sensors = new Sensors(hardwareMap);
+
+        fl = hardwareMap.get(DcMotorEx.class , drivetrainConfig.frontLeftName.get());
+        fr = hardwareMap.get(DcMotorEx.class , drivetrainConfig.frontRightName.get());
+        bl = hardwareMap.get(DcMotorEx.class , drivetrainConfig.backLeftName.get());
+        br = hardwareMap.get(DcMotorEx.class , drivetrainConfig.backRightName.get());
 
         Globals.alliance = Globals.Alliance.BLUE;
         Globals.faze = Globals.Faze.TeleOp;
@@ -115,7 +135,6 @@ public class TeleOpBlue extends LinearOpMode {
         telemetry.update();
 
         timer.startTime();
-        loops.startTime();
 
         waitForStart();
 
@@ -123,6 +142,8 @@ public class TeleOpBlue extends LinearOpMode {
         for (LynxModule hub : allHubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
         while (opModeIsActive()) {
+            loopTimer.update();
+
             for (LynxModule hub : allHubs) hub.clearBulkCache();
 
             follower.update();
@@ -205,6 +226,11 @@ public class TeleOpBlue extends LinearOpMode {
 
                 timer.reset();
             }
+
+//            if (gamepad2.dpad_down && timer.milliseconds() >= 250) {
+//
+//                timer.reset();
+//            }
 
             Pose pose = follower.pose();
             Velocity velo = follower.velocity();

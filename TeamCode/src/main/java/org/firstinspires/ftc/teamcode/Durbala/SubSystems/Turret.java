@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems;
+package org.firstinspires.ftc.teamcode.Durbala.SubSystems;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.PanelsTelemetry;
@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
+import org.firstinspires.ftc.teamcode.Durbala.Utils.Globals;
 
 import dev.frozenmilk.dairy.cachinghardware.CachingServo;
 
@@ -22,7 +22,7 @@ public class Turret {
     public static double pos_test = 0.506;
     public static double target_angle, relative_angle, target_position;
     public static double shooterWorldX, shooterWorldY;
-    public static double MIN_ANGLE = -160, MAX_ANGLE = 175, MIN_POS = 0.12911111, MAX_POS = 0.91822222, heading_comp = 0.0;
+    public static double MIN_ANGLE = -120, MAX_ANGLE = 90, MIN_POS = 0.496, MAX_POS = 0.993, heading_comp = 0.0;
     public static double xGoal, yGoal;
 
     // --- TUNING VARIABLES ---
@@ -35,7 +35,7 @@ public class Turret {
     public State state;
 
     public void moveTo(double pos) {
-        servoCenter.setPosition(pos);
+//        servoCenter.setPosition(pos);
         servoRight.setPosition(pos);
         servoLeft.setPosition(pos);
     }
@@ -103,9 +103,9 @@ public class Turret {
     public Turret(HardwareMap map) {
         servoLeft   = new CachingServo (map.get(Servo.class, Globals.servo_left));
         servoRight  = new CachingServo (map.get(Servo.class, Globals.servo_right));
-        servoCenter = new CachingServo (map.get(Servo.class, Globals.servo_center));
+//        servoCenter = new CachingServo (map.get(Servo.class, Globals.servo_center));
 
-        servoCenter.setDirection       (Servo.Direction.REVERSE);
+//        servoCenter.setDirection       (Servo.Direction.REVERSE);
 
         sensors     = new Sensors(map);
         telemetryM  = PanelsTelemetry.INSTANCE.getTelemetry();

@@ -1,11 +1,10 @@
-package org.firstinspires.ftc.teamcode.Valvoasilii.SubSystems;
+package org.firstinspires.ftc.teamcode.Durbala.SubSystems;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -13,9 +12,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
-import org.firstinspires.ftc.robotcontroller.external.samples.UtilityOctoQuadConfigMenu;
-import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.Valvoasilii.Utils.Globals;
+import org.firstinspires.ftc.teamcode.Durbala.Utils.Globals;
 
 import dev.frozenmilk.dairy.cachinghardware.CachingDcMotorEx;
 import dev.frozenmilk.dairy.cachinghardware.CachingServo;
@@ -29,7 +26,7 @@ public class Shooter {
     public static double kP = 0.006, kV = 0.00037, kS = 0.042;
     public static double targetVel , error, pow;
     public static double test = 20;
-    public static double stopperOpen = 0.4 , stopperClose = 0.25;
+    public static double stopperOpen = 0.34 , stopperClose = 0.0;
     public double shooterWorldX , shooterWorldY;
     public static boolean start = false;
     double xGoal, yGoal;
@@ -82,7 +79,7 @@ public class Shooter {
             targetVel = calculateShooterRPM(Globals.virtualDistanceFromGoal) - 20;
         } else {
             Globals.distanceFromGoal = Math.hypot(xGoal - shooterWorldX, yGoal - shooterWorldY);
-            targetVel = calculateShooterRPM(Globals.distanceFromGoal) - test;
+            targetVel = calculateShooterRPM(Globals.distanceFromGoal) - test + Globals.offset_shooter;
         }
 
         double vel = velocity();
@@ -148,7 +145,7 @@ public class Shooter {
 //                + 300;
 //
 //        return Globals.clamp(rpm, 1300, 1600);
-//    } // quatric
+//    } // quatric 1.0
 
     public double calculateShooterRPM(double distance) {
         double rpm = 0.005 * Math.pow(distance, 3)
@@ -157,7 +154,7 @@ public class Shooter {
                 + 730.28571;
 
         return Globals.clamp(rpm, 1300, 1600);
-    }// cubic
+    }// cubic 0.999
 
 
     public boolean is_shooting() {
@@ -187,6 +184,7 @@ public class Shooter {
         voltageSensorShooter = map.voltageSensor.iterator().next();
 
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
+        stopper.setPosition(stopperClose);
 
         state = State.Idle;
     }

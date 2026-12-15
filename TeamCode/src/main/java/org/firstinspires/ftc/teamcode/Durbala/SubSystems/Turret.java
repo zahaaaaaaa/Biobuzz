@@ -19,10 +19,10 @@ public class Turret {
     CachingServo servoLeft, servoRight, servoCenter;
     Sensors sensors;
 
-    public static double pos_test = 0.506;
+    public static double pos_test = 0.5;
     public static double target_angle, relative_angle, target_position;
     public static double shooterWorldX, shooterWorldY;
-    public static double MIN_ANGLE = -120, MAX_ANGLE = 90, MIN_POS = 0.496, MAX_POS = 0.993, heading_comp = 0.0;
+    public static double MIN_ANGLE = -140, MAX_ANGLE = 120, MIN_POS = 0.0545555555, MAX_POS = 0.883666666, heading_comp = 0.0;
     public static double xGoal, yGoal;
 
     // --- TUNING VARIABLES ---
@@ -35,7 +35,7 @@ public class Turret {
     public State state;
 
     public void moveTo(double pos) {
-//        servoCenter.setPosition(pos);
+        servoCenter.setPosition(pos);
         servoRight.setPosition(pos);
         servoLeft.setPosition(pos);
     }
@@ -95,7 +95,8 @@ public class Turret {
                 moveTo(pos_test);
                 break;
             case Normal:
-                moveTo(target_position);
+               moveTo(target_position);
+//                moveTo(pos_test);
                 break;
         }
     }
@@ -103,9 +104,9 @@ public class Turret {
     public Turret(HardwareMap map) {
         servoLeft   = new CachingServo (map.get(Servo.class, Globals.servo_left));
         servoRight  = new CachingServo (map.get(Servo.class, Globals.servo_right));
-//        servoCenter = new CachingServo (map.get(Servo.class, Globals.servo_center));
+        servoCenter = new CachingServo (map.get(Servo.class, Globals.servo_center));
 
-//        servoCenter.setDirection       (Servo.Direction.REVERSE);
+        servoCenter.setDirection(Servo.Direction.REVERSE);
 
         sensors     = new Sensors(map);
         telemetryM  = PanelsTelemetry.INSTANCE.getTelemetry();

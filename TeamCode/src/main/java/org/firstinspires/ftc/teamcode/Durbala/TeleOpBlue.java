@@ -27,7 +27,7 @@ import java.util.List;
 
 @TeleOp(name = "TeleOp Blue")
 public class TeleOpBlue extends LinearOpMode {
-    DcMotorEx fl,fr,br,bl;
+//    DcMotorEx fl,fr,br,bl;
     Shooter shooter;
     Follower follower;
     Turret turret;
@@ -92,10 +92,10 @@ public class TeleOpBlue extends LinearOpMode {
 
         telemetry.addLine("Motors AMP'S");
 
-        telemetry.addData("dt fl:", fl.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("dt fr:", fr.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("dt bl:", bl.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("dt br:", br.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("dt fl:", fl.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("dt fr:", fr.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("dt bl:", bl.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("dt br:", br.getCurrent(CurrentUnit.AMPS));
 
         telemetry.addData("shooter 1:", shooter.shooter1.getCurrent(CurrentUnit.AMPS));
         telemetry.addData("shooter 2:", shooter.shooter2.getCurrent(CurrentUnit.AMPS));
@@ -115,10 +115,10 @@ public class TeleOpBlue extends LinearOpMode {
         intake = new Intake(hardwareMap);
         sensors = new Sensors(hardwareMap);
 
-        fl = hardwareMap.get(DcMotorEx.class , drivetrainConfig.frontLeftName.get());
-        fr = hardwareMap.get(DcMotorEx.class , drivetrainConfig.frontRightName.get());
-        bl = hardwareMap.get(DcMotorEx.class , drivetrainConfig.backLeftName.get());
-        br = hardwareMap.get(DcMotorEx.class , drivetrainConfig.backRightName.get());
+//        fl = hardwareMap.get(DcMotorEx.class , drivetrainConfig.frontLeftName.get());
+//        fr = hardwareMap.get(DcMotorEx.class , drivetrainConfig.frontRightName.get());
+//        bl = hardwareMap.get(DcMotorEx.class , drivetrainConfig.backLeftName.get());
+//        br = hardwareMap.get(DcMotorEx.class , drivetrainConfig.backRightName.get());
 
         Globals.alliance = Globals.Alliance.BLUE;
         Globals.faze = Globals.Faze.TeleOp;
@@ -226,11 +226,6 @@ public class TeleOpBlue extends LinearOpMode {
 
                 timer.reset();
             }
-
-//            if (gamepad2.dpad_down && timer.milliseconds() >= 250) {
-//
-//                timer.reset();
-//            }
 
             Pose pose = follower.pose();
             Velocity velo = follower.velocity();

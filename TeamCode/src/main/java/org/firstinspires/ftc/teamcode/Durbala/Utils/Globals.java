@@ -22,15 +22,24 @@ public class Globals {
     public static double clamp(double x,double min,double max) {
         return Math.max(min,Math.min(x,max));
     }
-    public static double getTimeOfFlight(double dist) {
-        double y = -9.16667e-7 * Math.pow(dist, 4)
-                + 0.000201667 * Math.pow(dist, 3)
-                - 0.0160583 * Math.pow(dist, 2)
-                + 0.549333 * dist
-                - 6.01;
+//    public static double getTimeOfFlight(double dist) {
+//        double y = -9.16667e-7 * Math.pow(dist, 4)
+//                + 0.000201667 * Math.pow(dist, 3)
+//                - 0.0160583 * Math.pow(dist, 2)
+//                + 0.549333 * dist
+//                - 6.01;
+//
+//        return clamp(y,0.7,0.9377);
+//    } // quatric
 
-        return clamp(y,0.7,0.9377);
-    } // quatric
+    public static double getTimeOfFlight(double dist) {
+        double y = 0.00004 * Math.pow(dist, 3)
+                - 0.00525 * Math.pow(dist, 2)
+                + 0.2245 * dist
+                - 2.35;
+
+        return clamp(y, 0.7, 0.9377);
+    } // cubic 1.0
 
 //    public static double getTimeOfFlight(double dist) {
 //        return 0.0000183333 * Math.pow(dist, 3)
@@ -43,7 +52,8 @@ public class Globals {
     public static boolean sotmActive = false,start_transfer = false, pre_spin;
     public static boolean force_dropdown = false, force_flower = false;
     public static double shooterOffset = -2.608307;
-    public static double nominalVoltage = 12.0;
+    public static double nominalVoltage = 13.0;
+    public static boolean usingVoltageComp = true;
     public static double deadBandShooter = 0.1, deadBandTurret = 0.1;
     public static double offset_shooter = 0.0, offset_turret = 0.0;
     public static double distanceFromGoal,virtualDistanceFromGoal;

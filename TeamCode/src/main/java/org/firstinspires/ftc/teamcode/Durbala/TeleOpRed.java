@@ -98,8 +98,11 @@ public class TeleOpRed extends LinearOpMode {
 
         Globals.alliance = Globals.Alliance.RED;
         Globals.faze = Globals.Faze.TeleOp;
-        Globals.sotmActive = false;
+        Globals.sotmActive = true;
+        Globals.usingVoltageComp = false;
         Globals.force_flower = false;
+
+        double while_shooting = 0.3;
 
         shooter.state = Shooter.State.Idle;
         turret.state = Turret.State.Normal;
@@ -121,16 +124,26 @@ public class TeleOpRed extends LinearOpMode {
         while (opModeIsActive()) {
 //            loopTimer.update();
 
+            boolean shooting = (shooter.state == Shooter.State.Shoot);
+
             for (LynxModule hub : allHubs) hub.clearBulkCache();
 
             follower.update();
 
+            double forward = -gamepad1.left_stick_y;
+            double strafe = -gamepad1.left_stick_x;
+            double heading = -gamepad1.right_stick_x;
+
             DrivePowers powers = ManualDrive.fieldCentric(
-                    -gamepad1.left_stick_y,
-                    -gamepad1.left_stick_x,
-                    -gamepad1.right_stick_x,
+                    ( shooting ? forward * while_shooting : forward),
+                    ( shooting ? strafe * while_shooting : strafe),
+                    ( shooting ? heading * while_shooting : heading),
                     follower.pose().heading()
             );
+
+            //                    -gamepad1.left_stick_y,
+//                    -gamepad1.left_stick_x,
+//                    -gamepad1.right_stick_x,
 
             follower.manual(powers);
 

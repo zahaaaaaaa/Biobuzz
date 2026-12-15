@@ -25,8 +25,8 @@ public class Shooter {
     Sensors sensors;
     public static double kP = 0.006, kV = 0.00037, kS = 0.042;
     public static double targetVel , error, pow;
-    public static double test = 20;
     public static double stopperOpen = 0.34 , stopperClose = 0.0;
+    public static double test = 20.0;
     public double shooterWorldX , shooterWorldY;
     public static boolean start = false;
     double xGoal, yGoal;
@@ -119,13 +119,21 @@ public class Shooter {
         // APLICARE PUTERE ----------------------------------------------------
 
         if (start) {
-//            double voltageScaling = Globals.nominalVoltage / voltageSensorShooter.getVoltage();
+            double voltageScaling = 1.0;
+
+            if (Globals.usingVoltageComp)
+                voltageScaling = Globals.nominalVoltage / voltageSensorShooter.getVoltage();
+
+//            if (Globals.usingVoltageComp) {
+//                double voltage = voltageSensorShooter.getVoltage();
+//                if (voltage < Globals.nominalVoltage)
+//                    voltageScaling = Globals.nominalVoltage / voltage;
+//            }
 
             double feedForward = (kV * targetVel) + kS;
             double proportional = kP * (error);
 
-//            pow = (feedForward + proportional) * voltageScaling;
-            pow = (feedForward + proportional);
+            pow = (feedForward + proportional) * voltageScaling;
 
             pow = Math.max(-1.0, Math.min(1.0, pow));
             power(pow);
@@ -137,24 +145,23 @@ public class Shooter {
 
     }
 
-//    public double calculateShooterRPM(double distance) {
-//        double rpm = -0.0000833333 * Math.pow(distance, 4)
-//                + 0.0216667 * Math.pow(distance, 3)
-//                - 1.89167 * Math.pow(distance, 2)
-//                + 72.83333 * distance
-//                + 300;
-//
-//        return Globals.clamp(rpm, 1300, 1600);
-//    } // quatric 1.0
-
     public double calculateShooterRPM(double distance) {
-        double rpm = 0.005 * Math.pow(distance, 3)
-                - 0.678571 * Math.pow(distance, 2)
-                + 34.85714 * distance
-                + 730.28571;
+        double rpm = -0.02 * Math.pow(distance, 3)
+                + 2.7 * Math.pow(distance, 2)
+                - 113 * distance
+                + 2800;
 
         return Globals.clamp(rpm, 1300, 1600);
-    }// cubic 0.999
+    } // cubic 1.000
+
+//    public double calculateShooterRPM(double distance) {
+//        double rpm = 0.005 * Math.pow(distance, 3)
+//                - 0.678571 * Math.pow(distance, 2)
+//                + 34.85714 * distance
+//                + 730.28571;
+//
+//        return Globals.clamp(rpm, 1300, 1600);
+//    }// cubic 0.999
 
 
     public boolean is_shooting() {

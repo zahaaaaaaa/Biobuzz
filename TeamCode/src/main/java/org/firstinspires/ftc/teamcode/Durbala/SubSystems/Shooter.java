@@ -23,7 +23,7 @@ public class Shooter {
     public CachingDcMotorEx shooter1, shooter2;
     CachingServo stopper;
     Sensors sensors;
-    public static double kP = 0.01, kV = 0.00037, kS = 0.042;
+    public static double kP = 0.009, kV = 0.00037, kS = 0.042;
     public static double targetVel , error, pow;
     public static double stopperOpen = 0.34 , stopperClose = 0.0;
     public static double test = 20.0;

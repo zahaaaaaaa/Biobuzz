@@ -64,7 +64,8 @@ public class Constants {
                 c.coast.set(Controller.proportionalFeedforward(0.010352905472859091));
                 c.brake.set(Controller.proportionalFeedforward(0.008799969651930228));
 
-                c.headingFeedback.set(Controller.proportional(5.16006770120827));
+//                c.headingFeedback.set(Controller.proportional(5.16006770120827)); // vechi: oscila stanga-dreapta
+                c.headingFeedback.set(Controller.proportional(4.0));
                 c.headingBrakeCoefficients.set(Vector2D.cartesian(0.059822238115467434, 0.003005244080538625));
 
                 c.linearBrakeCoefficients.set(Matrix.diag(0.10269308154648535, 0.053635309024560644));

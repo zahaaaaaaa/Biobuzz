@@ -100,7 +100,7 @@ public class TeleOpRed extends LinearOpMode {
 
         Globals.alliance = Globals.Alliance.RED;
         Globals.faze = Globals.Faze.TeleOp;
-        Globals.sotmActive = true;
+        Globals.sotmActive = false;
         Globals.usingVoltageComp = false;
         Globals.force_flower = false;
 

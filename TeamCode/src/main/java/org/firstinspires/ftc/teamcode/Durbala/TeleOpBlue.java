@@ -100,7 +100,7 @@ public class TeleOpBlue extends LinearOpMode {
 
         Globals.alliance = Globals.Alliance.BLUE;
         Globals.faze = Globals.Faze.TeleOp;
-        Globals.sotmActive = true;
+        Globals.sotmActive = false;
         Globals.usingVoltageComp = false;
         Globals.force_flower = false;
 
@@ -132,8 +132,6 @@ public class TeleOpBlue extends LinearOpMode {
 
             follower.update();
 
-            // la albastru driverul sta pe partea opusa a terenului,
-            // deci forward si strafe sunt inversate fata de rosu
             double forward = gamepad1.left_stick_y;
             double strafe = gamepad1.left_stick_x;
             double heading = -gamepad1.right_stick_x;

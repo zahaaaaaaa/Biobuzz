@@ -43,9 +43,9 @@ public class RedTwoTip extends OpMode {
     // Poses
     private final Pose startPose = poseFactory.of(38.5, 8, 180);
     private final Pose cornerIntakePose = poseFactory.of(8.28, 8, 180);
-    private final Pose preFlowerPose = poseFactory.of(48, 125 , 75);
+    private final Pose preFlowerPose = poseFactory.of(48, 125.4 , 75);
     private final Pose preFlowerSwitchPose = poseFactory.of(42.3864, 125, 180);
-    private final Pose intakeFlowerPose = poseFactory.of(48,128.5, 90);
+    private final Pose intakeFlowerPose = poseFactory.of(48,129, 90);
     private final Pose parkPose = poseFactory.of(11.38,117.4, 90);
 
     // Path methods
@@ -99,7 +99,7 @@ public class RedTwoTip extends OpMode {
                 }
                 break;
             case 3:
-                if (follower.parametricCompletion() > 0.7)
+                if (follower.parametricCompletion() > 0.5)
                     Globals.force_flower = true;
 
                 if (follower.parametricCompletion() > 0.995)
@@ -147,6 +147,7 @@ public class RedTwoTip extends OpMode {
         Globals.alliance = Globals.Alliance.RED;
         Globals.faze = Globals.Faze.Auto;
         Globals.sotmActive = false;
+        Globals.usingVoltageComp = true;
         Globals.force_flower = false;
 //        Globals.offset_shooter -= 20;
 
@@ -207,6 +208,10 @@ public class RedTwoTip extends OpMode {
         telemetry.addData("shooter target vel,", Shooter.targetVel);
         telemetry.addData("shooter error vel,", Shooter.error);
         telemetry.addData("shooter target vel,", Globals.Shooter.velocity);
+        telemetry.addData("parametric completation:" , follower.parametricCompletion());
+        telemetry.addData("voltage scaling", Globals.voltage_scaling);
+        telemetry.addData("pow shooter", Globals.Shooter.pow);
+        telemetry.addData("pow without volt", Globals.Shooter.pow / Globals.voltage_scaling);
 //        loopTimer.addTelemetry(telemetry);
         telemetry.update();
     }

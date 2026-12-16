@@ -23,7 +23,7 @@ public class Shooter {
     public CachingDcMotorEx shooter1, shooter2;
     CachingServo stopper;
     Sensors sensors;
-    public static double kP = 0.006, kV = 0.00037, kS = 0.042;
+    public static double kP = 0.01, kV = 0.00037, kS = 0.042;
     public static double targetVel , error, pow;
     public static double stopperOpen = 0.34 , stopperClose = 0.0;
     public static double test = 20.0;
@@ -130,10 +130,16 @@ public class Shooter {
 //                    voltageScaling = Globals.nominalVoltage / voltage;
 //            }
 
+            Globals.voltage_scaling = voltageScaling;
+
             double feedForward = (kV * targetVel) + kS;
+            feedForward *= voltageScaling;
             double proportional = kP * (error);
 
-            pow = (feedForward + proportional) * voltageScaling;
+            Globals.voltageshooter = voltageSensorShooter.getVoltage();
+
+            pow = (feedForward + proportional);
+            Globals.Shooter.pow = pow;
 
             pow = Math.max(-1.0, Math.min(1.0, pow));
             power(pow);

@@ -83,6 +83,8 @@ public class TeleOpRed extends LinearOpMode {
         telemetry.addData("third ball", Globals.third_ball);
         telemetry.addData("fourth ball", Globals.fourth_ball);
 
+        telemetry.addData("shooter voltage sensor", Globals.voltageshooter);
+
 //        loopTimer.addTelemetry(telemetry);
 
         telemetry.update();
@@ -102,7 +104,7 @@ public class TeleOpRed extends LinearOpMode {
         Globals.usingVoltageComp = false;
         Globals.force_flower = false;
 
-        double while_shooting = 0.3;
+        double while_shooting = 1;
 
         shooter.state = Shooter.State.Idle;
         turret.state = Turret.State.Normal;
@@ -135,9 +137,12 @@ public class TeleOpRed extends LinearOpMode {
             double heading = -gamepad1.right_stick_x;
 
             DrivePowers powers = ManualDrive.fieldCentric(
-                    ( shooting ? forward * while_shooting : forward),
-                    ( shooting ? strafe * while_shooting : strafe),
-                    ( shooting ? heading * while_shooting : heading),
+                    forward,
+                    strafe,
+                    heading,
+//                    ( shooting ? forward * while_shooting : forward),
+//                    ( shooting ? strafe * while_shooting : strafe),
+//                    ( shooting ? heading * while_shooting : heading),
                     follower.pose().heading()
             );
 

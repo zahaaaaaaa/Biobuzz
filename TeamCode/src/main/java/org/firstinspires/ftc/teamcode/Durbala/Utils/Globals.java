@@ -38,7 +38,7 @@ public class Globals {
                 + 0.2245 * dist
                 - 2.35;
 
-        return clamp(y, 0.7, 0.9377);
+        return clamp(y, 0.2, 1.15);
     } // cubic 1.0
 
 //    public static double getTimeOfFlight(double dist) {
@@ -52,7 +52,8 @@ public class Globals {
     public static boolean sotmActive = false,start_transfer = false, pre_spin;
     public static boolean force_dropdown = false, force_flower = false;
     public static double shooterOffset = -2.608307;
-    public static double nominalVoltage = 13.0;
+    public static double nominalVoltage = 12.2;
+    public static double voltage_scaling;
     public static boolean usingVoltageComp = true;
     public static double deadBandShooter = 0.1, deadBandTurret = 0.1;
     public static double offset_shooter = 0.0, offset_turret = 0.0;
@@ -61,8 +62,10 @@ public class Globals {
     // -- shooter --
 
     public static class Shooter {
-        public static double velocity,targetVelocity,error;
+        public static double velocity,targetVelocity,error,pow;
     }
+
+    public static double voltageshooter;
 
     public static double predRobotY,predRobotX;
     public static double ghostX,ghostY;

@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.Durbala;
 
-import static org.firstinspires.ftc.teamcode.pedroPathing.Constants.drivetrainConfig;
-
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -10,33 +8,28 @@ import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Intake;
 import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Sensors;
 import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Shooter;
 import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Turret;
 import org.firstinspires.ftc.teamcode.Durbala.Utils.Globals;
-import org.firstinspires.ftc.teamcode.Durbala.Utils.LoopTimer;
+//import org.firstinspires.ftc.teamcode.Durbala.Utils.LoopTimer;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.List;
 
 @TeleOp(name = "TeleOp Blue")
 public class TeleOpBlue extends LinearOpMode {
-//    DcMotorEx fl,fr,br,bl;
     Shooter shooter;
     Follower follower;
     Turret turret;
     Intake intake;
     Sensors sensors;
     ElapsedTime timer = new ElapsedTime();
-    LoopTimer loopTimer = new LoopTimer();
+//    LoopTimer loopTimer = new LoopTimer();
     Pose startingPose = new Pose(105.3, 71, Math.toRadians(180));
-
     public void updateTelemetry(Pose pose,Pose selectedGoal, Velocity velo) {
         telemetry.addLine(" -- sensors voltage -- ");
 
@@ -90,19 +83,9 @@ public class TeleOpBlue extends LinearOpMode {
         telemetry.addData("third ball", Globals.third_ball);
         telemetry.addData("fourth ball", Globals.fourth_ball);
 
-        telemetry.addLine("Motors AMP'S");
+        telemetry.addData("shooter voltage sensor", Globals.voltageshooter);
 
-//        telemetry.addData("dt fl:", fl.getCurrent(CurrentUnit.AMPS));
-//        telemetry.addData("dt fr:", fr.getCurrent(CurrentUnit.AMPS));
-//        telemetry.addData("dt bl:", bl.getCurrent(CurrentUnit.AMPS));
-//        telemetry.addData("dt br:", br.getCurrent(CurrentUnit.AMPS));
-
-        telemetry.addData("shooter 1:", shooter.shooter1.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("shooter 2:", shooter.shooter2.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("transfer:", intake.transfer.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("intake:", intake.intake.getCurrent(CurrentUnit.AMPS));
-
-        loopTimer.addTelemetry(telemetry);
+//        loopTimer.addTelemetry(telemetry);
 
         telemetry.update();
     }
@@ -115,14 +98,13 @@ public class TeleOpBlue extends LinearOpMode {
         intake = new Intake(hardwareMap);
         sensors = new Sensors(hardwareMap);
 
-//        fl = hardwareMap.get(DcMotorEx.class , drivetrainConfig.frontLeftName.get());
-//        fr = hardwareMap.get(DcMotorEx.class , drivetrainConfig.frontRightName.get());
-//        bl = hardwareMap.get(DcMotorEx.class , drivetrainConfig.backLeftName.get());
-//        br = hardwareMap.get(DcMotorEx.class , drivetrainConfig.backRightName.get());
-
         Globals.alliance = Globals.Alliance.BLUE;
         Globals.faze = Globals.Faze.TeleOp;
-        Globals.sotmActive = false;
+        Globals.sotmActive = true;
+        Globals.usingVoltageComp = false;
+        Globals.force_flower = false;
+
+        double while_shooting = 1;
 
         shooter.state = Shooter.State.Idle;
         turret.state = Turret.State.Normal;
@@ -142,16 +124,27 @@ public class TeleOpBlue extends LinearOpMode {
         for (LynxModule hub : allHubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
         while (opModeIsActive()) {
-            loopTimer.update();
+//            loopTimer.update();
+
+            boolean shooting = (shooter.state == Shooter.State.Shoot);
 
             for (LynxModule hub : allHubs) hub.clearBulkCache();
 
             follower.update();
 
+            // la albastru driverul sta pe partea opusa a terenului,
+            // deci forward si strafe sunt inversate fata de rosu
+            double forward = gamepad1.left_stick_y;
+            double strafe = gamepad1.left_stick_x;
+            double heading = -gamepad1.right_stick_x;
+
             DrivePowers powers = ManualDrive.fieldCentric(
-                    gamepad1.left_stick_y,
-                    gamepad1.left_stick_x,
-                    -gamepad1.right_stick_x,
+                    forward,
+                    strafe,
+                    heading,
+//                    ( shooting ? forward * while_shooting : forward),
+//                    ( shooting ? strafe * while_shooting : strafe),
+//                    ( shooting ? heading * while_shooting : heading),
                     follower.pose().heading()
             );
 
@@ -213,12 +206,12 @@ public class TeleOpBlue extends LinearOpMode {
                 Globals.offset_turret = 0.0;
             }
 
-            if (gamepad1.left_bumper && timer.milliseconds() >= 250) {
+            if (gamepad1.left_bumper && timer.milliseconds() > 250) {
                 Globals.force_flower = !Globals.force_flower;
                 timer.reset();
             }
 
-            if (gamepad2.triangle && timer.milliseconds() >= 250) {
+            if (gamepad2.triangle && timer.milliseconds() > 250) {
                 if (turret.state == Turret.State.Normal)
                     turret.state = Turret.State.FailSafe;
                 else

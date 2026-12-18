@@ -26,7 +26,7 @@ import java.util.List;
 
 //import org.firstinspires.ftc.teamcode.Durbala.Utils.LoopTimer;
 
-//@Disabled
+@Disabled
 @Autonomous(name = "Book of Ra (RED 2.5 TEST)")
 public class RedTwoHalfTip extends OpMode {
     private Follower follower;
@@ -44,13 +44,13 @@ public class RedTwoHalfTip extends OpMode {
     // Poses (primele 2 tip-uri: din RedTwoTip)
     private final Pose startPose = poseFactory.of(38.5, 8, 180);
     private final Pose cornerIntakePose = poseFactory.of(8.28, 8, 180);
-    private final Pose preFlowerPose = poseFactory.of(48, 125.4 , 75);
+    private final Pose preFlowerPose = poseFactory.of(50, 125.4 , 75);
     private final Pose preFlowerSwitchPose = poseFactory.of(42.3864, 125, 180);
-    private final Pose intakeFlowerPose = poseFactory.of(48,129, 90);
+    private final Pose intakeFlowerPose = poseFactory.of(50,129, 90);
 
     // Poses (al 3-lea tip, jumatate: din RedTwoHalfTip)
-    private final Pose preSecondFlowerPose = poseFactory.of(24.1, 49, 74.6301);
-    private final Pose intakeSecondFlowerPose = poseFactory.of(9.5, 49, 180);
+    private final Pose preSecondFlowerPose = poseFactory.of(24.1, 51, 180);
+    private final Pose intakeSecondFlowerPose = poseFactory.of(10, 51, 180);
     private final Pose goScoreSecondPose = poseFactory.of(56.1463, 11.4887, 141.1949);
     private final Pose parkPose = poseFactory.of(11.38, 117.4, 112.9126);
 

@@ -19,7 +19,7 @@ public class Turret {
     CachingServo servoLeft, servoRight, servoCenter;
     Sensors sensors;
 
-    public static double pos_test = 0.5;
+    public static double pos_test = 0.505;
     public static double target_angle, relative_angle, target_position;
     public static double shooterWorldX, shooterWorldY;
     public static double MIN_ANGLE = -150, MAX_ANGLE = 140, MIN_POS = 0.026666666, MAX_POS = 0.9514444, heading_comp = 0.0;

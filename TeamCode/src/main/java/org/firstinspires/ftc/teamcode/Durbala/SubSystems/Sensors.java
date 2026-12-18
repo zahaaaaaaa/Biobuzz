@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.Durbala.Utils.Globals;
 public class Sensors {
     public AnalogInput first_sensor, third_sensor, fourth_sensor, second_sensor;
     public static AnalogInput stopper_a;
-    public static double stopper_open_voltage = 1.481;
+    public static double stopper_open_voltage = 2.053;
 
     // TRANSFER -----------------------
 

@@ -6,6 +6,7 @@ import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -20,6 +21,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.List;
 
+//@Disabled
 @TeleOp(name = "TeleOp Red")
 public class TeleOpRed extends LinearOpMode {
     Shooter shooter;
@@ -50,7 +52,7 @@ public class TeleOpRed extends LinearOpMode {
         telemetry.addData("vel x", velo.vx);
         telemetry.addData("vel y", velo.vy);
         telemetry.addData("vel heading", velo.omega);
-        telemetry.addData("time of flight", Globals.getTimeOfFlight(Globals.distanceFromGoal));
+        telemetry.addData("time of flight", Globals.getTimeOfFlight(Globals.virtualDistanceFromGoal));
 
         telemetry.addData("ghostx", Globals.ghostX);
         telemetry.addData("ghosty", Globals.ghostY);

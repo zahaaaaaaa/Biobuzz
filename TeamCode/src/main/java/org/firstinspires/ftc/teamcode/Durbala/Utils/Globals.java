@@ -22,24 +22,24 @@ public class Globals {
     public static double clamp(double x,double min,double max) {
         return Math.max(min,Math.min(x,max));
     }
-//    public static double getTimeOfFlight(double dist) {
-//        double y = -9.16667e-7 * Math.pow(dist, 4)
-//                + 0.000201667 * Math.pow(dist, 3)
-//                - 0.0160583 * Math.pow(dist, 2)
-//                + 0.549333 * dist
-//                - 6.01;
-//
-//        return clamp(y,0.7,0.9377);
-//    } // quatric
-
     public static double getTimeOfFlight(double dist) {
-        double y = 0.00004 * Math.pow(dist, 3)
-                - 0.00525 * Math.pow(dist, 2)
-                + 0.2245 * dist
-                - 2.35;
+        double y = -9.16667e-7 * Math.pow(dist, 4)
+                + 0.000201667 * Math.pow(dist, 3)
+                - 0.0160583 * Math.pow(dist, 2)
+                + 0.549333 * dist
+                - 6.01;
 
-        return clamp(y, 0.2, 1.15);
-    } // cubic 1.0
+        return clamp(y,0.2,1.15);
+    } // quatric
+
+//    public static double getTimeOfFlight(double dist) {
+//        double y = 0.00004 * Math.pow(dist, 3)
+//                - 0.00525 * Math.pow(dist, 2)
+//                + 0.2245 * dist
+//                - 2.35;
+//
+//        return clamp(y, 0.2, 1.15);
+//    } // cubic 1.0
 
 //    public static double getTimeOfFlight(double dist) {
 //        return 0.0000183333 * Math.pow(dist, 3)

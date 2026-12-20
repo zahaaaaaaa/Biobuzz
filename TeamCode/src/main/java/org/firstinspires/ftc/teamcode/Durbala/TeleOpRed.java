@@ -105,6 +105,7 @@ public class TeleOpRed extends LinearOpMode {
         Globals.sotmActive = false;
         Globals.usingVoltageComp = false;
         Globals.force_flower = false;
+        Intake.transfer_pow = 0.9;
 
         double while_shooting = 1;
 

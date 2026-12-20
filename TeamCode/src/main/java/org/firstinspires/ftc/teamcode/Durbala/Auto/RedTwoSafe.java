@@ -38,20 +38,14 @@ public class RedTwoSafe extends OpMode {
 
     public static int pathState = 0;
     private Timer pathTimer;
-//    private final LoopTimer loopTimer = new LoopTimer();
-
-    // Poses (primele 2 tip-uri: din RedTwoTip)
     private final Pose startPose = poseFactory.of(38.5, 8, 180);
     private final Pose cornerIntakePose = poseFactory.of(8.28, 8, 180);
-    private final Pose preFlowerPose = poseFactory.of(50, 125.4 , 75);
+    private final Pose preFlowerPose = poseFactory.of(48.5, 125.4 , 75);
     private final Pose preFlowerSwitchPose = poseFactory.of(42.3864, 125, 180);
-    private final Pose intakeFlowerPose = poseFactory.of(50,129, 90);
-
-    // Poses (al 3-lea tip, jumatate: din RedTwoHalfTip)
-    private final Pose preSecondFlowerPose = poseFactory.of(24.1, 51, 180);
-    private final Pose intakeSecondFlowerPose = poseFactory.of(10, 51, 180);
-    private final Pose goScoreSecondPose = poseFactory.of(42.39, 130, -114.8554);
-    private final Pose parkPose = poseFactory.of(11.38, 117.4, 112.9126);
+    private final Pose intakeFlowerPose = poseFactory.of(48.5,129, 90);
+    private final Pose preSecondFlowerPose = poseFactory.of(24, 49.3, 180);
+    private final Pose intakeSecondFlowerPose = poseFactory.of(10, 49.3, 180);
+    private final Pose parkPose = poseFactory.of(11.38, 117.4, 180);
 
     // Path methods
     private Path goCornerIntake() {
@@ -60,7 +54,7 @@ public class RedTwoSafe extends OpMode {
     private Path goPreFlower() {
         return Paths.line(cornerIntakePose, preFlowerPose).heading(Interpolator.piecewise()
                 .until(0.1, Interpolator.constant(preFlowerSwitchPose))
-                .until(0.9, Interpolator.tangent)
+                .until(0.8, Interpolator.tangent)
                 .until(1, Interpolator.constant(intakeFlowerPose.heading())));
     }
 
@@ -71,7 +65,7 @@ public class RedTwoSafe extends OpMode {
     private Path goPreSecondFlower() {
         return Paths.line(intakeFlowerPose,preSecondFlowerPose).heading(Interpolator.piecewise()
                 .until(0.1, Interpolator.constant(intakeFlowerPose.heading()))
-                .until(0.9, Interpolator.tangent.reverse())
+                .until(0.7, Interpolator.tangent.reverse())
                 .until(1, Interpolator.constant(preSecondFlowerPose.heading())));
     }
 
@@ -79,22 +73,20 @@ public class RedTwoSafe extends OpMode {
         return Paths.line(preSecondFlowerPose,intakeSecondFlowerPose).constant(intakeSecondFlowerPose.heading());
     }
 
+    private Path leaveSecondFlower() {
+        return Paths.line(intakeSecondFlowerPose, preSecondFlowerPose).constant(preSecondFlowerPose.heading());
+    }
+
     private Path goParkBeforeCycle() {
-        return Paths.line(intakeSecondFlowerPose,parkPose).heading(Interpolator.piecewise()
-                .until(0.1,Interpolator.constant(160))
-                .until(1,Interpolator.tangent.reverse())
-        );
+        return Paths.line(preFlowerPose,parkPose).constant(intakeSecondFlowerPose.heading());
     }
 
     private Path goScoreSecondFlower() {
-        return Paths.line(parkPose,goScoreSecondPose).reverseTangent();
-//        return Paths.line(intakeSecondFlowerPose,goScoreSecondPose).heading(Interpolator.piecewise()
-//                .until(0.2, Interpolator.constant(intakeSecondFlowerPose.heading()))
-//                .until(1, Interpolator.tangent.reverse()));
+        return Paths.line(parkPose,preFlowerPose).constant(parkPose.heading());
     }
 
     private Path goPark() {
-        return Paths.line(goScoreSecondPose,parkPose).constant(parkPose.heading());
+        return Paths.line(preFlowerPose,parkPose).constant(parkPose.heading());
     }
 
 
@@ -108,10 +100,10 @@ public class RedTwoSafe extends OpMode {
             // -- preload + primul tip (RedTwoTip) --
             case 0:
                 Globals.force_flower = false;
-                if (pathTimer.seconds() > 2)
+                if (pathTimer.seconds() > 2.5)
                     shooter.state = Shooter.State.Shoot;
 
-                if (pathTimer.seconds() > 3){
+                if (pathTimer.seconds() > 3.75){
                     follower.follow(goCornerIntake());
                     setPathState(1);
                 }
@@ -137,7 +129,7 @@ public class RedTwoSafe extends OpMode {
                     setPathState(4);
                 break;
             case 4:
-                if (pathTimer.seconds() > 1.7) {
+                if (pathTimer.seconds() > 1.8) {
                     shooter.state = Shooter.State.Shoot;
                     setPathState(5);
                 }
@@ -162,8 +154,6 @@ public class RedTwoSafe extends OpMode {
                 if (pathTimer.seconds() > 4)
                     setPathState(7);
                 break;
-
-            // -- jumatatea de tip (RedTwoHalfTip) --
             case 7:
                 shooter.state = Shooter.State.Idle;
                 intake.state = Intake.State.Intake;
@@ -175,71 +165,51 @@ public class RedTwoSafe extends OpMode {
                 if (pathTimer.seconds() > 1)
                     Globals.force_flower = true;
 
-                if (pathTimer.seconds() > 1.5) {
+                if (pathTimer.seconds() > 1.65) {
                     follower.follow(goIntakeSecondFlower());
                     setPathState(9);
                 }
                 break;
             case 9:
-                if (Globals.fourth_ball || pathTimer.seconds() > 2.5) {
-                    follower.follow(goParkBeforeCycle());
+                if (Globals.fourth_ball || pathTimer.seconds() > 1.5) {
+                    follower.follow(leaveSecondFlower());
                     setPathState(10);
                 }
                 break;
             case 10:
-                if (follower.parametricCompletion() > 0.150)
+                if (pathTimer.seconds() > 1){
+                    follower.follow(goParkBeforeCycle());
                     Globals.force_flower = false;
-
-                if (follower.parametricCompletion() > 0.995)
                     setPathState(11);
+                    break;
+                }
                 break;
             case 11:
-                if (pathTimer.seconds() > 3) {
+                if (follower.parametricCompletion() > 0.995)
                     setPathState(12);
+                break;
+            case 12:
+                if (pathTimer.seconds() > 2.5) {
+                    setPathState(13);
                     follower.follow(goScoreSecondFlower());
                 }
                 break;
-            case 12:
+            case 13:
                 if (follower.parametricCompletion() > 0.995) {
-                    setPathState(13);
+                    setPathState(14);
                 }
                 break;
-            case 13:
-                shooter.state = Shooter.State.Shoot;
-
-                if (pathTimer.seconds() > 2.5)
-                    setPathState(14);
-                break;
             case 14:
+                if (pathTimer.seconds() > 0.75)
+                    shooter.state = Shooter.State.Shoot;
+
+                if (pathTimer.seconds() > 2.8)
+                    setPathState(15);
+                break;
+            case 15:
                 intake.state = Intake.State.Intake;
-                shooter.state = Shooter.State.Idle;
                 follower.follow(goPark());
                 break;
-//            case 9:
-//                if (Globals.fourth_ball || pathTimer.seconds() > 2.5) {
-//                    follower.follow(goScoreSecondFlower());
-//                    setPathState(10);
-//                }
-//                break;
-//            case 10:
-//                if (follower.parametricCompletion() > 0.995)
-//                    setPathState(11);
-//                break;
-//            case 11:
-//                shooter.state = Shooter.State.Shoot;
-//                setPathState(12);
-//                break;
-//            case 12:
-//                if (pathTimer.seconds() > 0.8) {
-//                    shooter.state = Shooter.State.Idle;
-//                    intake.state = Intake.State.Intake;
-//                    Globals.force_flower = false;
-//                    follower.follow(goPark());
-//                    setPathState(13);
-//                }
-//                break;
-//            case 13:
-//                break;
         }
     }
 
@@ -250,6 +220,7 @@ public class RedTwoSafe extends OpMode {
         Globals.sotmActive = false;
         Globals.usingVoltageComp = false;
         Globals.force_flower = false;
+        Intake.transfer_pow = 0.7;
 //        Globals.offset_shooter -= 20;
 
         allHubs = hardwareMap.getAll(LynxModule.class);
@@ -305,16 +276,13 @@ public class RedTwoSafe extends OpMode {
         telemetry.addData("path state", pathState);
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
-//        telemetry.addData("path state", pathState);
-/*        telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("path state", pathState);
+        telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("Follower Mode", follower.mode());
         telemetry.addData("shooter target vel,", Shooter.targetVel);
         telemetry.addData("shooter error vel,", Shooter.error);
         telemetry.addData("shooter target vel,", Globals.Shooter.velocity);
         telemetry.addData("parametric completation:" , follower.parametricCompletion());
-        telemetry.addData("voltage scaling", Globals.voltage_scaling);
-        telemetry.addData("pow shooter", Globals.Shooter.pow);
-        telemetry.addData("pow without volt", Globals.Shooter.pow / Globals.voltage_scaling);*/
 //        loopTimer.addTelemetry(telemetry);
         telemetry.update();
     }

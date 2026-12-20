@@ -57,7 +57,7 @@ public class RedTwoTip extends OpMode {
     private Path goPreFlower() {
         return Paths.line(cornerIntakePose, preFlowerPose).heading(Interpolator.piecewise()
                 .until(0.1, Interpolator.constant(preFlowerSwitchPose))
-                .until(0.9, Interpolator.tangent)
+                .until(0.8, Interpolator.tangent)
                 .until(1, Interpolator.constant(intakeFlowerPose.heading())));
     }
 
@@ -151,6 +151,7 @@ public class RedTwoTip extends OpMode {
         Globals.sotmActive = false;
         Globals.usingVoltageComp = true;
         Globals.force_flower = false;
+        Intake.transfer_pow = 0.7;
 //        Globals.offset_shooter -= 20;
 
         allHubs = hardwareMap.getAll(LynxModule.class);

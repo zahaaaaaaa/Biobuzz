@@ -105,6 +105,7 @@ public class TeleOpBlue extends LinearOpMode {
         Globals.sotmActive = false;
         Globals.usingVoltageComp = false;
         Globals.force_flower = false;
+        Intake.transfer_pow = 0.9;
 
         double while_shooting = 1;
 
@@ -225,7 +226,6 @@ public class TeleOpBlue extends LinearOpMode {
             shooter.update(pose.x(), pose.y(), velo.vx, velo.vy, velo.omega, pose.heading());
             turret.update(pose.x(), pose.y(), velo.vx, velo.vy, velo.omega, pose.heading());
             intake.update(gamepad1);
-
             Pose selectedGoal = Globals.getSelectedGoal(Globals.alliance,new Pose(pose.x(), pose.y()));
 
             updateTelemetry(pose,selectedGoal, velo);

@@ -23,7 +23,7 @@ public class Intake {
     Sensors sensors;
     public CachingDcMotorEx transfer, intake;
     public CachingServo flower, dropdown;
-    public static double flower_up = 0.0, flower_down = 0.62;
+    public static double flower_up = 0.215, flower_down = 0.855;
     public static double dropdown_up = 0.68, dropdown_down = 0.785;
     public static double transfer_pow = 0.9, intake_pow = 1.0;
 

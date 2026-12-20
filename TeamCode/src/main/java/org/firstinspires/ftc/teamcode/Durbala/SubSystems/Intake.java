@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.Durbala.SubSystems;
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
-
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -23,7 +22,7 @@ public class Intake {
     Sensors sensors;
     public CachingDcMotorEx transfer, intake;
     public CachingServo flower, dropdown;
-    public static double flower_up = 0.215, flower_down = 0.855;
+    public static double flower_up = 0.0, flower_down = 0.62;
     public static double dropdown_up = 0.68, dropdown_down = 0.785;
     public static double transfer_pow = 0.9, intake_pow = 1.0;
 
@@ -40,12 +39,15 @@ public class Intake {
     public void update(Gamepad gamepad) {
         sensors.checkFullTransfer();
 
-        if (Globals.start_transfer)
+        if (Globals.Toggle.start_transfer)
             state = State.Transfer;
+
+        if (sensors.fourth_sensor.getVoltage() < 2.598 && Globals.fourth_ball)
+            sensors.checkTransfer();
 
         switch (state) {
             case Intake:
-                flower.setPosition((Globals.force_flower) ? flower_down : flower_up);
+                flower.setPosition((Globals.Toggle.force_flower) ? flower_down : flower_up);
 
                 if (Globals.fourth_ball) {
                     if (Globals.faze == Globals.Faze.TeleOp)
@@ -66,13 +68,13 @@ public class Intake {
                 transfer.setPower(0);
                 dropdown.setPosition(dropdown_up);
 
-                flower.setPosition((Globals.force_flower) ? flower_down : flower_up);
+                flower.setPosition((Globals.Toggle.force_flower) ? flower_down : flower_up);
 
                 break;
             case Transfer:
                 intake.setPower(transfer_pow);
                 transfer.setPower(transfer_pow * 0.75);
-                flower.setPosition((Globals.force_flower) ? flower_down : flower_up);
+                flower.setPosition((Globals.Toggle.force_flower) ? flower_down : flower_up);
                 dropdown.setPosition(dropdown_down);
 
                 break;
@@ -88,13 +90,13 @@ public class Intake {
     public boolean is_intaking() {
         return intake.getPower() != 0;
     }
-    public Intake(HardwareMap hardwareMap) {
-        intake   = new CachingDcMotorEx  (hardwareMap.get(DcMotorEx.class, Globals.motor_intake));
-        transfer = new CachingDcMotorEx  (hardwareMap.get(DcMotorEx.class, Globals.motor_transfer));
-        flower   = new CachingServo      (hardwareMap.get(Servo.class, Globals.servo_flower));
-        dropdown = new CachingServo      (hardwareMap.get(Servo.class, Globals.servo_dropdown));
+    public Intake(HardwareMap hardwareMap, Sensors sensors) {
+        intake   = new CachingDcMotorEx  (hardwareMap.get(DcMotorEx.class, Globals.Hardware.motor_intake));
+        transfer = new CachingDcMotorEx  (hardwareMap.get(DcMotorEx.class, Globals.Hardware.motor_transfer));
+        flower   = new CachingServo      (hardwareMap.get(Servo.class, Globals.Hardware.servo_flower));
+        dropdown = new CachingServo      (hardwareMap.get(Servo.class, Globals.Hardware.servo_dropdown));
 
-        sensors = new Sensors(hardwareMap);
+        this.sensors = sensors;
 
         transfer.setDirection            (DcMotorSimple.Direction.REVERSE);
 //        flower.setDirection              (Servo.Direction.REVERSE);

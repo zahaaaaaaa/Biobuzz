@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.Durbala.SubSystems;
 
-//import android.health.connect.changelog.ChangeLogsRequest;
-
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -17,10 +15,17 @@ public class Sensors {
     // TRANSFER -----------------------
 
     public void checkFullTransfer() {
-        if ( first_sensor.getVoltage() >= 2.9 ) Globals.first_ball = true;
+        if ( first_sensor.getVoltage() >= 2.55 ) Globals.first_ball = true;
         if ( Globals.first_ball && second_sensor.getVoltage() >= 2.7 ) Globals.second_ball = true;
         if ( Globals.second_ball && third_sensor.getVoltage() >= 2.6 ) Globals.third_ball = true;
-        if ( Globals.third_ball && fourth_sensor.getVoltage() >= 2.6 ) Globals.fourth_ball = true;
+        if ( Globals.third_ball && fourth_sensor.getVoltage() >= 2.598 ) Globals.fourth_ball = true;
+    }
+
+    public void checkTransfer() {
+        if ( first_sensor.getVoltage() >= 2.55 ) Globals.first_ball = true;
+        if ( Globals.first_ball && second_sensor.getVoltage() >= 2.7 ) Globals.second_ball = true;
+        if ( Globals.second_ball && third_sensor.getVoltage() >= 2.6 ) Globals.third_ball = true;
+        if ( Globals.third_ball && fourth_sensor.getVoltage() >= 2.598 ) Globals.fourth_ball = true;
     }
 
     public void resetTransfer() {
@@ -29,7 +34,7 @@ public class Sensors {
     }
 
 
-    //STOPPER -----------------------
+    // STOPPER -----------------------
 
     public static double readStopperAnalog() { return stopper_a.getVoltage(); }
     public boolean stopperOpen() { return (readStopperAnalog() >= stopper_open_voltage); }

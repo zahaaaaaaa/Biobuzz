@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.Durbala.SubSystems;
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
@@ -17,17 +16,10 @@ import dev.frozenmilk.dairy.cachinghardware.CachingServo;
 public class Turret {
     final TelemetryManager telemetryM;
     CachingServo servoLeft, servoRight, servoCenter;
-    Sensors sensors;
 
     public static double pos_test = 0.505;
     public static double target_angle, relative_angle, target_position;
-    public static double shooterWorldX, shooterWorldY;
-    public static double MIN_ANGLE = -150, MAX_ANGLE = 140, MIN_POS = 0.026666666, MAX_POS = 0.9514444, heading_comp = 0.0;
-    public static double xGoal, yGoal;
 
-    // --- TUNING VARIABLES ---
-    public static double sotmGain = 1.0;      // Scales SOTM lead (lower if it leads too far ahead)
-    public static int SOTM_ITERATIONS = 3;
     public enum State {
         FailSafe,
         Normal
@@ -40,53 +32,17 @@ public class Turret {
         servoLeft.setPosition(pos);
     }
 
-    public void update(double x, double y, double vx, double vy, double vh, double heading) {
-        shooterWorldX = x + (Globals.shooterOffset * Math.cos(heading));
-        shooterWorldY = y + (Globals.shooterOffset * Math.sin(heading));
-
-        Pose selectedGoal = Globals.getSelectedGoal(Globals.alliance, new Pose(x, y));
-        xGoal = selectedGoal.x();
-        yGoal = selectedGoal.y();
-
-        // SOTM BIAS ----------------------------------------------------
-
-        if (Globals.sotmActive) {
-            double cleanVx = (Math.abs(vx) < Globals.deadBandTurret) ? 0.0 : vx;
-            double cleanVy = (Math.abs(vy) < Globals.deadBandTurret) ? 0.0 : vy;
-            double cleanVh = (Math.abs(vh) < Globals.deadBandTurret) ? 0.0 : vh;
-
-            double rotationalVx = -cleanVh * Globals.shooterOffset * Math.sin(heading);
-            double rotationalVy = cleanVh * Globals.shooterOffset * Math.cos(heading);
-
-            double shooterVx = cleanVx + rotationalVx;
-            double shooterVy = cleanVy + rotationalVy;
-
-            double dist = Math.hypot(xGoal - shooterWorldX, yGoal - shooterWorldY);
-            double timeToGoal;
-            double ghostX = xGoal;
-            double ghostY = yGoal;
-
-            for (int i = 0; i < SOTM_ITERATIONS; i++) {
-                timeToGoal = Globals.getTimeOfFlight(dist) * sotmGain;
-                ghostX = xGoal - shooterVx * timeToGoal;
-                ghostY = yGoal - shooterVy * timeToGoal;
-                dist = Math.hypot(ghostX - shooterWorldX, ghostY - shooterWorldY);
-            }
-
-            Globals.ghostX = ghostX;
-            Globals.ghostY = ghostY;
-
-            target_angle = Math.atan2(ghostY - shooterWorldY, ghostX - shooterWorldX) + Math.PI;
-        } else {
-            target_angle = Math.atan2(yGoal - shooterWorldY, xGoal - shooterWorldX) + Math.PI;
-        }
+    // Ghost-ul vine din Maths.calculate.sotm (fără SOTM e chiar goal-ul).
+    public void update(double heading) {
 
         // CALCUL TARGET ----------------------------------------------------
 
+        target_angle = Math.atan2(Globals.Goals.ghostY - Globals.shooterWorldY, Globals.Goals.ghostX - Globals.shooterWorldX) + Math.PI;
         target_angle = AngleUnit.normalizeRadians(target_angle);
-        relative_angle = Math.toDegrees(AngleUnit.normalizeRadians(target_angle - heading)) + Globals.offset_turret;
-        relative_angle = Math.max(MIN_ANGLE, Math.min(MAX_ANGLE, relative_angle));
-        target_position = Range.scale(relative_angle, MIN_ANGLE, MAX_ANGLE, MIN_POS, MAX_POS);
+
+        relative_angle = Math.toDegrees(AngleUnit.normalizeRadians(target_angle - heading)) + Globals.Turret.offset;
+        relative_angle = Math.max(Globals.Turret.MIN_ANGLE, Math.min(Globals.Turret.MAX_ANGLE, relative_angle));
+        target_position = Range.scale(relative_angle, Globals.Turret.MIN_ANGLE, Globals.Turret.MAX_ANGLE, Globals.Turret.MIN_POS, Globals.Turret.MAX_POS);
 
         // STATES ----------------------------------------------------
 
@@ -95,22 +51,21 @@ public class Turret {
                 moveTo(pos_test);
                 break;
             case Normal:
-               moveTo(target_position);
-//                moveTo(pos_test);
+                moveTo(target_position);
                 break;
         }
     }
 
     public Turret(HardwareMap map) {
-        servoLeft   = new CachingServo (map.get(Servo.class, Globals.servo_left));
-        servoRight  = new CachingServo (map.get(Servo.class, Globals.servo_right));
-        servoCenter = new CachingServo (map.get(Servo.class, Globals.servo_center));
+        servoLeft   = new CachingServo (map.get(Servo.class, Globals.Hardware.servo_left));
+        servoRight  = new CachingServo (map.get(Servo.class, Globals.Hardware.servo_right));
+        servoCenter = new CachingServo (map.get(Servo.class, Globals.Hardware.servo_center));
 
         servoCenter.setDirection(Servo.Direction.REVERSE);
 
-        sensors     = new Sensors(map);
         telemetryM  = PanelsTelemetry.INSTANCE.getTelemetry();
 
         state       = State.Normal;
     }
+
 }

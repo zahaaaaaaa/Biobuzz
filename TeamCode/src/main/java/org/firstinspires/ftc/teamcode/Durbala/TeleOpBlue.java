@@ -14,7 +14,7 @@ public class TeleOpBlue extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        Globals.Toggle.sotm = true;
+        Globals.Toggle.sotm = false;
         Globals.Toggle.voltage_comp = false;
         Globals.Toggle.force_flower = false;
 

@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Hood;
+//import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Hood;
 import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Intake;
 import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Sensors;
 import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Shooter;
@@ -24,7 +24,7 @@ public class Robot {
     public Turret turret;
     public Intake intake;
     public Sensors sensors;
-    public Hood hood;
+//    public Hood hood;
     public Follower follower;
 
     // Gamepad-urile le luăm din opMode la fiecare loop.
@@ -32,6 +32,18 @@ public class Robot {
     private final List<LynxModule> allHubs;
     private final ElapsedTime buttonTimer = new ElapsedTime();
     private final Pose resetPose;
+
+    public void shoot() {
+        shooter.state = Shooter.State.Shoot;
+    }
+
+    public void idle() {
+        shooter.state = Shooter.State.Idle;
+    }
+
+    public void intake() {
+        intake.state = Intake.State.Intake;
+    }
 
     public void setStartPose(Pose startingPose) {
         follower.setPose(startingPose);
@@ -47,7 +59,7 @@ public class Robot {
 
         Maths.calculate.sotm(pose.x(), pose.y(), velo.vx, velo.vy, velo.omega, pose.heading());
         turret.update(pose.heading());
-        hood.update();
+//        hood.update();
         shooter.update();
         intake.update(opMode.gamepad1);
     }
@@ -154,12 +166,11 @@ public class Robot {
         allHubs = opMode.hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : allHubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
-        // Un singur Sensors, dat la toate subsistemele.
         sensors  = new Sensors(opMode.hardwareMap);
         shooter  = new Shooter(opMode.hardwareMap, sensors);
         intake   = new Intake(opMode.hardwareMap, sensors);
         turret   = new Turret(opMode.hardwareMap);
-        hood     = new Hood(opMode.hardwareMap);
+//        hood     = new Hood(opMode.hardwareMap);
         follower = Constants.create(opMode.hardwareMap);
 
         resetPose = (alliance == Globals.Alliance.BLUE)

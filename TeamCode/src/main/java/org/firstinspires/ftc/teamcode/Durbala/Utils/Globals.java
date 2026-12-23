@@ -41,6 +41,11 @@ public class Globals {
     }
 
     @Configurable
+    public static class SensorVoltage {
+        public static double first = 2.98,second = 2.595, third = 2.595, fourth = 2.6;
+    }
+
+    @Configurable
     public static class Sotm {
         public static double gain = 1.0;
         public static int iterations = 3;

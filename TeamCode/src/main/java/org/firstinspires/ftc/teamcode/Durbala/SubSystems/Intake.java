@@ -42,8 +42,8 @@ public class Intake {
         if (Globals.Toggle.start_transfer)
             state = State.Transfer;
 
-        if (sensors.fourth_sensor.getVoltage() < 2.598 && Globals.fourth_ball)
-            sensors.checkTransfer();
+//        if (sensors.fourth_sensor.getVoltage() < (Globals.SensorVoltage.fourth - 0.1) && Globals.fourth_ball)
+//            sensors.checkFullTransfer();
 
         switch (state) {
             case Intake:

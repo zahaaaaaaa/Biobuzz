@@ -37,7 +37,6 @@ public class Maths {
             return Math.max(min,Math.min(x,max));
         }
 
-        // SOTM-ul din Durbala, calculat o singură dată pe loop pentru tureta și shooter.
         public static void sotm(double x, double y, double vx, double vy, double vh, double heading) {
             double cosH = Math.cos(heading);
             double sinH = Math.sin(heading);
@@ -54,19 +53,16 @@ public class Maths {
             double dist = Math.hypot(xGoal - Globals.shooterWorldX, yGoal - Globals.shooterWorldY);
             Globals.distanceFromGoal = dist;
 
-            // Fără SOTM, ghost-ul e chiar goal-ul.
             double ghostX = xGoal;
             double ghostY = yGoal;
             double timeToGoal = 0.0;
 
             if (Globals.Toggle.sotm) {
-                // Deadband pe viteza totală, ca pe diagonală să nu taie o singură axă.
                 double speed = Math.hypot(vx, vy);
                 double cleanVx = (speed < Globals.deadBand) ? 0.0 : vx;
                 double cleanVy = (speed < Globals.deadBand) ? 0.0 : vy;
                 double cleanVh = (Math.abs(vh) < Globals.deadBand) ? 0.0 : vh;
 
-                // Viteza shooter-ului, cu tot cu rotație.
                 double shooterVx = cleanVx - cleanVh * Globals.shooterOffset * sinH;
                 double shooterVy = cleanVy + cleanVh * Globals.shooterOffset * cosH;
 

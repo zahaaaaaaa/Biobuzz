@@ -24,7 +24,8 @@ public class Shooter {
     CachingServo stopper;
     Sensors sensors;
     public static double kP = 0.006, kV = 0.00037, kS = 0.042;
-    public static double targetVel , error, pow;
+    public static double minPow = -1.0;
+    public static double targetVel, error, pow;
     public static double test = 20;
     public static double stopperOpen = 0.365 , stopperClose = 0.5;
     public static boolean start = false;
@@ -77,22 +78,13 @@ public class Shooter {
         // APLICARE PUTERE ----------------------------------------------------
 
         if (start) {
-            double voltageScaling = 1.0;
-
-            // Voltajul nu e în bulk read (~2-3 ms), așa că îl citim doar când trebuie.
-            if (Globals.Toggle.voltage_comp) {
-                double voltage = voltageSensorShooter.getVoltage();
-                if (voltage > 0)
-                    voltageScaling = Globals.nominalVoltage / voltage;
-            }
-
             double feedForward = (kV * targetVel) + kS;
             double proportional = kP * (error);
 
-            pow = (feedForward + proportional) * voltageScaling;
+            pow = (feedForward + proportional);
             Globals.Shooter.pow = pow;
 
-            pow = Math.max(-1.0, Math.min(1.0, pow));
+            pow = Math.max(minPow, Math.min(1.0, pow));
             power(pow);
         } else power(0);
 

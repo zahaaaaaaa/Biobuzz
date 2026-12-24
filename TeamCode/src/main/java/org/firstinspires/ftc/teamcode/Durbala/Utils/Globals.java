@@ -37,7 +37,7 @@ public class Globals {
 
     @Configurable
     public static class Hood {
-        public static double full_down = 0.0, full_up = 0.0;
+        public static double full_down = 0.0, full_up = 0.49;
     }
 
     @Configurable

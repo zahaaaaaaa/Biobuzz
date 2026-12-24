@@ -10,17 +10,27 @@ import com.pedropathing.utils.Timer;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 //import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Hood;
+import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Hood;
 import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Intake;
 import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Sensors;
 import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Shooter;
 import org.firstinspires.ftc.teamcode.Durbala.SubSystems.Turret;
 import org.firstinspires.ftc.teamcode.Durbala.Utils.Globals;
 import org.firstinspires.ftc.teamcode.Durbala.Utils.LimeLight;
+import org.firstinspires.ftc.teamcode.Durbala.Utils.Maths;
 import org.firstinspires.ftc.teamcode.Durbala.Utils.Robot;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
+import javax.net.ssl.SNIHostName;
+
 public class ThreeTipBlue extends OpMode {
-    Robot robot;
+//    Robot robot;
+    Follower follower;
+    Shooter shooter;
+    Intake intake;
+    Turret turret;
+    Sensors sensors;
+    Hood hood;
     LimeLight limeLight;
     Timer pathTimer;
     boolean tipped = false;
@@ -46,22 +56,40 @@ public class ThreeTipBlue extends OpMode {
 
     @Override
     public void init() {
-        robot = new Robot(this, Globals.Alliance.BLUE, Globals.Faze.Auto);
-        robot.setStartPose(startingPose);
+        sensors = new Sensors(hardwareMap);
+        intake = new Intake(hardwareMap,sensors);
+        turret = new Turret(hardwareMap);
+        shooter = new Shooter(hardwareMap,sensors);
+        hood = new Hood(hardwareMap);
+        follower = Constants.create(hardwareMap);
+
+        follower.setPose(startingPose);
+        Globals.alliance = Globals.Alliance.BLUE;
+        Globals.faze = Globals.Faze.Auto;
+        Globals.Toggle.sotm = false;
+        Globals.Toggle.force_flower = false;
+        Globals.Toggle.voltage_comp = false;
+
+        Maths.calculate.sotm(follower.pose().x(),follower.pose().y(),follower.velocity().vx,follower.velocity().vy,follower.velocity().omega,follower.pose().heading());
+        turret.update(follower.pose().heading());
+        hood.update();
+
         limeLight = new LimeLight(hardwareMap);
         setPathState(0);
-        robot.update();
     }
 
     @Override
     public void init_loop() {
-        robot.update();
+        Maths.calculate.sotm(follower.pose().x(),follower.pose().y(),follower.velocity().vx,follower.velocity().vy,follower.velocity().omega,follower.pose().heading());
         limeLight = new LimeLight(hardwareMap);
     }
 
     @Override
     public void loop() {
-        robot.update();
+        Maths.calculate.sotm(follower.pose().x(),follower.pose().y(),follower.velocity().vx,follower.velocity().vy,follower.velocity().omega,follower.pose().heading());
+        intake.update(gamepad1);
+        turret.update(follower.pose().x());
+        shooter.update();
         update();
     }
 
@@ -69,49 +97,49 @@ public class ThreeTipBlue extends OpMode {
         switch (pathState) {
             case 0:
                 if (pathTimer.seconds() > 1.2)
-                    robot.shoot();
+                    shoot();
 
                 if (pathTimer.seconds() > 1.5)
                     setPathState(1);
 
                 break;
             case 1:
-                robot.follower.follow(goCornerIntake());
+                follower.follow(goCornerIntake());
 
-                if (robot.follower.parametricCompletion() > 0.995 || Globals.fourth_ball) {
-                    robot.follower.follow(goPreFlower());
+                if (follower.parametricCompletion() > 0.995 || Globals.fourth_ball) {
+                    follower.follow(goPreFlower());
                     setPathState(2);
                 }
 
                 break;
             case 2:
-                if (robot.follower.parametricCompletion() > 0.995) {
-                    robot.shoot();
+                if (follower.parametricCompletion() > 0.995) {
+                    shoot();
                     setPathState(3);
                 }
 
                 break;
             case 3:
                 if (pathTimer.milliseconds() > 500) {
-                    robot.intake();
-                    robot.idle();
+                    intake();
+                    idle();
 
-                    robot.follower.follow(intakeFlower());
+                    follower.follow(intakeFlower());
                     setPathState(4);
                 }
 
                 break;
             case 4:
-                if (Globals.fourth_ball || robot.follower.parametricCompletion() > 0.995) {
-                    robot.shoot();
+                if (Globals.fourth_ball || follower.parametricCompletion() > 0.995) {
+                    shoot();
                     setPathState(5);
                 }
 
                 break;
             case 5:
                 if (pathTimer.milliseconds() > 500) {
-                    robot.idle();
-                    robot.intake();
+                    idle();
+                    intake();
 
                     setPathState(6);
                 }
@@ -133,9 +161,13 @@ public class ThreeTipBlue extends OpMode {
         }
     }
 
+    public void shoot() {shooter.state = Shooter.State.Shoot;}
+    public void idle() {shooter.state = Shooter.State.Idle;}
+    public void intake() {intake.state = Intake.State.Intake;}
+
     @Override
     public void stop() {
-        Globals.autonomusEndPose = robot.follower.pose();
+        Globals.autonomusEndPose = follower.pose();
     }
 
     public void setPathState(int pState) {

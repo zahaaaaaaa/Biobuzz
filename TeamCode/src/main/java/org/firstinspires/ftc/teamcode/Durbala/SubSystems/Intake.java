@@ -22,11 +22,11 @@ public class Intake {
     Sensors sensors;
     public CachingDcMotorEx transfer, intake;
     public CachingServo flower, dropdown;
-    public static double flower_up = 0.0, flower_down = 0.62;
+    public static double flower_up = 0.215, flower_down = 0.855;
     public static double dropdown_up = 0.68, dropdown_down = 0.785;
-    public static double transfer_pow = 0.9, intake_pow = 1.0;
+    public static double transfer_pow = 1.0, intake_pow = 1.0;
 
-    VoltageSensor voltageSensorIntake;
+//    VoltageSensor voltageSensorIntake;
 
     public enum State {
         Intake,
@@ -41,9 +41,6 @@ public class Intake {
 
         if (Globals.Toggle.start_transfer)
             state = State.Transfer;
-
-//        if (sensors.fourth_sensor.getVoltage() < (Globals.SensorVoltage.fourth - 0.1) && Globals.fourth_ball)
-//            sensors.checkFullTransfer();
 
         switch (state) {
             case Intake:
@@ -91,29 +88,26 @@ public class Intake {
         return intake.getPower() != 0;
     }
     public Intake(HardwareMap hardwareMap, Sensors sensors) {
-        intake   = new CachingDcMotorEx  (hardwareMap.get(DcMotorEx.class, Globals.Hardware.motor_intake));
-        transfer = new CachingDcMotorEx  (hardwareMap.get(DcMotorEx.class, Globals.Hardware.motor_transfer));
-        flower   = new CachingServo      (hardwareMap.get(Servo.class, Globals.Hardware.servo_flower));
-        dropdown = new CachingServo      (hardwareMap.get(Servo.class, Globals.Hardware.servo_dropdown));
+        intake     = new CachingDcMotorEx  (hardwareMap.get(DcMotorEx.class, Globals.Hardware.motor_intake));
+        transfer   = new CachingDcMotorEx  (hardwareMap.get(DcMotorEx.class, Globals.Hardware.motor_transfer));
+        flower     = new CachingServo      (hardwareMap.get(Servo.class,     Globals.Hardware.servo_flower));
+        dropdown   = new CachingServo      (hardwareMap.get(Servo.class,     Globals.Hardware.servo_dropdown));
+        telemetryM =                        PanelsTelemetry.INSTANCE.getTelemetry();
+
+        transfer.setDirection              (DcMotorSimple.Direction.REVERSE);
+
+        transfer.setZeroPowerBehavior      (DcMotor.ZeroPowerBehavior.FLOAT);
+        intake.setZeroPowerBehavior        (DcMotor.ZeroPowerBehavior.FLOAT);
+
+        intake.setMode                     (DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        transfer.setMode                   (DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        state = State.Intake; sensors.resetTransfer();
+
+        flower.setPosition   (flower_up);
+        dropdown.setPosition (dropdown_down);
 
         this.sensors = sensors;
-
-        transfer.setDirection            (DcMotorSimple.Direction.REVERSE);
-//        flower.setDirection              (Servo.Direction.REVERSE);
-
-        transfer.setZeroPowerBehavior    (DcMotor.ZeroPowerBehavior.FLOAT);
-        intake.setZeroPowerBehavior      (DcMotor.ZeroPowerBehavior.FLOAT);
-
-        intake.setMode                   (DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        transfer.setMode                 (DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
-        state = State.Intake;
-        sensors.resetTransfer();
-        flower.setPosition(flower_up);
-        dropdown.setPosition(dropdown_down);
-
-        voltageSensorIntake = hardwareMap.voltageSensor.iterator().next();
-
-        telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
+//        voltageSensorIntake = hardwareMap.voltageSensor.iterator().next();
     }
 }

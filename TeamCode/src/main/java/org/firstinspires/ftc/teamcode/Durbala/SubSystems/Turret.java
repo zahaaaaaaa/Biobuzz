@@ -60,10 +60,9 @@ public class Turret {
         servoLeft   = new CachingServo (map.get(Servo.class, Globals.Hardware.servo_left));
         servoRight  = new CachingServo (map.get(Servo.class, Globals.Hardware.servo_right));
         servoCenter = new CachingServo (map.get(Servo.class, Globals.Hardware.servo_center));
+        telemetryM  =                   PanelsTelemetry.INSTANCE.getTelemetry();
 
-        servoCenter.setDirection(Servo.Direction.REVERSE);
-
-        telemetryM  = PanelsTelemetry.INSTANCE.getTelemetry();
+        servoCenter.setDirection       (Servo.Direction.REVERSE);
 
         state       = State.Normal;
     }

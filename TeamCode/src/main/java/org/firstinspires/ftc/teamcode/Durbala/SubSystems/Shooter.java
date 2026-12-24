@@ -20,10 +20,10 @@ import dev.frozenmilk.dairy.cachinghardware.CachingServo;
 public class Shooter {
     final TelemetryManager telemetryM;
     public CachingDcMotorEx shooter1, shooter2;
-    VoltageSensor voltageSensorShooter;
+//    VoltageSensor voltageSensorShooter;
     CachingServo stopper;
     Sensors sensors;
-    public static double kP = 0.006, kV = 0.00037, kS = 0.042;
+    public static double kP = 0.003, kV = 0.00039, kS = 0.065;
     public static double minPow = -1.0;
     public static double targetVel, error, pow;
     public static double test = 20;
@@ -41,7 +41,7 @@ public class Shooter {
         // TARGET ----------------------------------------------------
 
         double distance = (Globals.Toggle.sotm) ? Globals.distanceFromVirtualGoal : Globals.distanceFromGoal;
-        targetVel = Maths.calculateShooterRPM(distance) - test + Globals.Shooter.offset;
+//        targetVel = Maths.calculateShooterRPM(distance) - test + Globals.Shooter.offset;
 
         double vel = velocity();
         error = targetVel - vel;
@@ -86,7 +86,9 @@ public class Shooter {
 
             pow = Math.max(minPow, Math.min(1.0, pow));
             power(pow);
-        } else power(0);
+        } else {
+            power(pow);
+        }
 
         telemetryM.addData("Shooter Target Vel", targetVel);
         telemetryM.addData("Shooter Current Vel", vel);
@@ -107,25 +109,23 @@ public class Shooter {
     }
 
     public Shooter(HardwareMap map, Sensors sensors) {
-        shooter1 = new CachingDcMotorEx (map.get(DcMotorEx.class, Globals.Hardware.motor_shooter1));
-        shooter2 = new CachingDcMotorEx (map.get(DcMotorEx.class, Globals.Hardware.motor_shooter2));
-        stopper = new CachingServo      (map.get(Servo.class, Globals.Hardware.servo_stopper));
+        shooter1   = new CachingDcMotorEx (map.get(DcMotorEx.class, Globals.Hardware.motor_shooter1));
+        shooter2   = new CachingDcMotorEx (map.get(DcMotorEx.class, Globals.Hardware.motor_shooter2));
+        stopper    = new CachingServo     (map.get(Servo.class,     Globals.Hardware.servo_stopper));
+        telemetryM =                       PanelsTelemetry.INSTANCE.getTelemetry();
 
-        shooter1.setDirection           (DcMotorSimple.Direction.REVERSE);
-        shooter1.setZeroPowerBehavior   (DcMotor.ZeroPowerBehavior.FLOAT);
-        shooter1.setMode                (DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        shooter1.setDirection             (DcMotorSimple.Direction.REVERSE);
+        shooter1.setZeroPowerBehavior     (DcMotor.ZeroPowerBehavior.FLOAT);
+        shooter1.setMode                  (DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        shooter2.setDirection           (DcMotorSimple.Direction.FORWARD);
-        shooter2.setZeroPowerBehavior   (DcMotor.ZeroPowerBehavior.FLOAT);
-        shooter2.setMode                (DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        shooter2.setDirection             (DcMotorSimple.Direction.FORWARD);
+        shooter2.setZeroPowerBehavior     (DcMotor.ZeroPowerBehavior.FLOAT);
+        shooter2.setMode                  (DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        this.sensors = sensors;
-        voltageSensorShooter = map.voltageSensor.iterator().next();
+        stopper.setPosition               (stopperClose);
 
-        telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
-        stopper.setPosition(stopperClose);
-
-        state = State.Idle;
+        this.sensors = sensors; state = State.Idle;
+        //        voltageSensorShooter =           map.voltageSensor.iterator().next();
     }
 
 }

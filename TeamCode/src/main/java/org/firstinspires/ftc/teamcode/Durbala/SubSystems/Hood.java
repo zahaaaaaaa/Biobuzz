@@ -14,6 +14,9 @@ public class Hood {
     public void update() {
         double dist = (Globals.Toggle.sotm) ? Globals.distanceFromVirtualGoal : Globals.distanceFromGoal;
         double pos = Maths.calculateHoodAngle(dist);
+
+        pos = Maths.calculate.clamp(pos, Globals.Hood.full_down, Globals.Hood.full_up);
+
         hood.setPosition(pos);
     }
 

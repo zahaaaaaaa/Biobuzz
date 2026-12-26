@@ -32,7 +32,6 @@ public class Turret {
         servoLeft.setPosition(pos);
     }
 
-    // Ghost-ul vine din Maths.calculate.sotm (fără SOTM e chiar goal-ul).
     public void update(double heading) {
 
         // CALCUL TARGET ----------------------------------------------------

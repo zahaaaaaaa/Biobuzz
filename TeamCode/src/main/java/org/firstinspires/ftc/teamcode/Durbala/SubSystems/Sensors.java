@@ -21,7 +21,6 @@ public class Sensors {
         if ( Globals.first_ball && second_sensor.getVoltage() >= Globals.SensorVoltage.second ) Globals.second_ball = true;
         if ( Globals.second_ball && third_sensor.getVoltage() >= Globals.SensorVoltage.third ) Globals.third_ball = true;
         if (!fourth_sensor.getState() && Globals.third_ball) Globals.fourth_ball = true;
-//        if ( Globals.third_ball && fourth_sensor.getVoltage() >= Globals.SensorVoltage.fourth ) Globals.fourth_ball = true;
     }
 
     public void resetTransfer() {
